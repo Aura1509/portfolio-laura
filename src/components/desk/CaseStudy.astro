@@ -1,6 +1,7 @@
 ---
 import Desk from '../../layouts/Desk.astro';
 import Window from './Window.astro';
+import ZoomViewer from './ZoomViewer.astro';
 import { copy, places, routeOrder } from '../../data/desk';
 import { demos } from '../../data/demos';
 import { projects, sireReports, type Project } from '../../data/projects';
@@ -159,7 +160,7 @@ const dir = es ? `~/laura/proyectos/${p.slug}` : `~/laura/projects/${p.slug}`;
             <ol class="screens">
               {p.steps.map((st, i) => (
                 <li class="screen">
-                  <button type="button" class="screen__shot" data-zoom={st.shot.src} data-zoom-alt={st.shot.alt[lang]} aria-label={st.shot.alt[lang]}>
+                  <button type="button" class="screen__shot" data-zoom={st.shot.src} data-zoom-alt={st.shot.alt[lang]} data-zoom-group="screens" aria-label={st.shot.alt[lang]}>
                     <img src={st.shot.src} width={st.shot.w} height={st.shot.h} alt="" loading="lazy" decoding="async" />
                   </button>
                   <div class="screen__text">
@@ -300,7 +301,9 @@ const dir = es ? `~/laura/proyectos/${p.slug}` : `~/laura/projects/${p.slug}`;
             <ul class="phones">
               {p.mobile.map((m) => (
                 <li class="phone">
-                  <img src={m.src} width={m.w} height={m.h} alt={m.alt[lang]} loading="lazy" decoding="async" />
+                  <button type="button" data-zoom={m.src} data-zoom-alt={m.alt[lang]} data-zoom-group="phones" aria-label={m.alt[lang]}>
+                    <img src={m.src} width={m.w} height={m.h} alt="" loading="lazy" decoding="async" />
+                  </button>
                 </li>
               ))}
             </ul>
@@ -325,11 +328,5 @@ const dir = es ? `~/laura/proyectos/${p.slug}` : `~/laura/projects/${p.slug}`;
     <span class="tp tp--lane" data-trail style="top: var(--cross)"></span>
     <span class="tp tp--lane" data-trail style="bottom: 20%"></span>
   </section>
-  <dialog class="zoom" slot="after" data-zoom-dialog>
-    <form method="dialog">
-      <button class="btn btn--glass btn--icon btn--sm zoom__close" aria-label={es ? 'Cerrar' : 'Close'}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-      </button>
-    </form>
-  </dialog>
+  <ZoomViewer lang={lang} slot="after" />
 </Desk>

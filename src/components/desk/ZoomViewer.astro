@@ -1,0 +1,35 @@
+---
+/*
+  The screenshot viewer: a picture opens large, and the other pictures of the same set
+  ([data-zoom-group]) are one step away with the arrows on the sides, the keyboard arrows or a
+  swipe. The caption and the count sit under it. The picture element is made on first use, so
+  the page never ships an image without a source.
+*/
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const es = lang === 'es';
+---
+
+<dialog class="zoom" data-zoom-dialog aria-label={es ? 'Captura ampliada' : 'Enlarged screenshot'}>
+  <form method="dialog">
+    <button class="btn btn--glass btn--icon btn--sm zoom__close" aria-label={es ? 'Cerrar' : 'Close'}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+    </button>
+  </form>
+  <figure class="zoom__fig" data-zoom-fig>
+    <figcaption class="zoom__cap">
+      <span data-zoom-cap></span>
+      <span class="zoom__count mono" data-zoom-count></span>
+    </figcaption>
+  </figure>
+  <button class="zoom__nav zoom__nav--prev" type="button" data-zoom-step="-1" aria-label={es ? 'Captura anterior' : 'Previous screenshot'}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+  </button>
+  <button class="zoom__nav zoom__nav--next" type="button" data-zoom-step="1" aria-label={es ? 'Captura siguiente' : 'Next screenshot'}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+  </button>
+</dialog>

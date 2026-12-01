@@ -6,6 +6,7 @@ import Experience from './Experience.astro';
 import Tools from './Tools.astro';
 import About from './About.astro';
 import Contact from './Contact.astro';
+import ZoomViewer from './ZoomViewer.astro';
 import { copy } from '../../data/desk';
 import { paths, type Lang } from '../../i18n/ui';
 
@@ -23,11 +24,5 @@ const alt = paths.home(lang === 'es' ? 'en' : 'es');
   <Tools lang={lang} />
   <About lang={lang} />
   <Contact lang={lang} />
-  <dialog class="zoom" slot="after" data-zoom-dialog>
-    <form method="dialog">
-      <button class="btn btn--glass btn--icon btn--sm zoom__close" aria-label={lang === 'es' ? 'Cerrar' : 'Close'}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
-      </button>
-    </form>
-  </dialog>
+  <ZoomViewer lang={lang} slot="after" />
 </Desk>

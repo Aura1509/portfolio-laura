@@ -84,6 +84,10 @@ Laura chose this direction (idea 6 of the second round) over the valley landscap
 - Both faces of each project carry its video. The face in front plays it muted and looped once the ring has rested 260 ms. Its bar (pause, back five seconds, seek) shows only with the pointer over the video, a key inside it, a tap on a touch screen or the video paused, and hides 2.4 s after the pointer leaves; a paused video stays paused until play. Faces darken with their angle and those beyond 118 degrees hide.
 - When the project in front changes, Laura's line changes with it (the main area's `data-say`), so she tells what she did in each one.
 
+## The screenshot viewer
+
+- Any picture with `data-zoom` opens large in one shared dialog (`ZoomViewer.astro`). Pictures of the same set (`data-zoom-group`: a project's three shots, a case page's screens, its phone screens) are a step away with the round arrows on the sides (at the bottom on phones), the arrow keys or a sideways swipe, wrapping at the ends; the caption and the count ("2 / 3") sit under the picture. The neighbours load ahead. Esc, the close button or a click outside closes it.
+
 ## Laura
 
 - The big toon of the welcome window melts into the chibi as the page scrolls (`src/scripts/toon/hero.ts`, `handoff.ts`).

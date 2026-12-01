@@ -318,25 +318,70 @@ for (const box of document.querySelectorAll<HTMLElement>('[data-player]')) {
   }
 }
 
-// ---------- screenshots open large ----------
+// ---------- screenshots open large, with the rest of their set a step away ----------
 
 const dialog = document.querySelector<HTMLDialogElement>('[data-zoom-dialog]');
+const zoomFig = dialog?.querySelector<HTMLElement>('[data-zoom-fig]');
+const zoomCap = dialog?.querySelector<HTMLElement>('[data-zoom-cap]');
+const zoomCount = dialog?.querySelector<HTMLElement>('[data-zoom-count]');
+let gallery: { src: string; alt: string }[] = [];
+let zoomAt = 0;
 let dialogImg: HTMLImageElement | null = null;
+let swipedAt = 0;
+const showShot = (i: number) => {
+  if (!dialog || !zoomFig || !gallery.length) return;
+  const n = gallery.length;
+  zoomAt = ((i % n) + n) % n;
+  const g = gallery[zoomAt];
+  if (!dialogImg) {
+    dialogImg = document.createElement('img');
+    dialogImg.decoding = 'async';
+    dialogImg.addEventListener('load', () => dialogImg?.classList.remove('is-loading'));
+    zoomFig.prepend(dialogImg);
+  }
+  if (dialogImg.getAttribute('src') !== g.src) {
+    dialogImg.classList.add('is-loading');
+    dialogImg.src = g.src;
+  }
+  dialogImg.alt = g.alt;
+  if (zoomCap) zoomCap.textContent = g.alt;
+  if (zoomCount) zoomCount.textContent = n > 1 ? `${zoomAt + 1} / ${n}` : '';
+  dialog.toggleAttribute('data-single', n < 2);
+  // the neighbours load ahead, so a step is instant
+  if (n > 1) for (const d of [1, -1]) new Image().src = gallery[(zoomAt + d + n) % n].src;
+};
 document.addEventListener('click', (e) => {
   const b = (e.target as Element).closest<HTMLElement>('[data-zoom]');
   if (!b || !dialog) return;
-  if (!dialogImg) {
-    dialogImg = document.createElement('img');
-    dialog.append(dialogImg);
-  }
-  dialogImg.src = b.dataset.zoom!;
-  dialogImg.alt = b.dataset.zoomAlt ?? '';
-  dialog.showModal();
+  const group = b.dataset.zoomGroup;
+  const set = group ? [...document.querySelectorAll<HTMLElement>(`[data-zoom][data-zoom-group="${CSS.escape(group)}"]`)] : [b];
+  gallery = set.map((x) => ({ src: x.dataset.zoom!, alt: x.dataset.zoomAlt ?? '' }));
+  showShot(Math.max(0, set.indexOf(b)));
+  if (!dialog.open) dialog.showModal();
   lenis?.stop();
+});
+dialog?.querySelectorAll<HTMLButtonElement>('[data-zoom-step]').forEach((btn) => btn.addEventListener('click', () => showShot(zoomAt + Number(btn.dataset.zoomStep))));
+dialog?.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    showShot(zoomAt + (e.key === 'ArrowRight' ? 1 : -1));
+  }
+});
+// a sideways swipe steps too
+let swipe = { x: 0, y: 0, id: -1 };
+dialog?.addEventListener('pointerdown', (e) => (swipe = { x: e.clientX, y: e.clientY, id: e.pointerId }));
+dialog?.addEventListener('pointerup', (e) => {
+  if (e.pointerId !== swipe.id || gallery.length < 2) return;
+  const dx = e.clientX - swipe.x;
+  const dy = e.clientY - swipe.y;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+    swipedAt = performance.now();
+    showShot(zoomAt + (dx < 0 ? 1 : -1));
+  }
 });
 dialog?.addEventListener('close', () => lenis?.start());
 dialog?.addEventListener('click', (e) => {
-  if (e.target === dialog) dialog.close();
+  if (e.target === dialog && performance.now() - swipedAt > 300) dialog.close();
 });
 
 // ---------- the toolbox: a project chip lights up the tools used in it ----------

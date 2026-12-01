@@ -186,7 +186,7 @@ const TOP = 6;
                           <ul class="pd__shots" aria-label={`${c.shots[lang]}: ${p.name}`}>
                             {shots.map((sh, i) => (
                               <li>
-                                <button type="button" data-zoom={sh.src} data-zoom-alt={sh.alt[lang]} aria-label={`${c.open[lang]} ${i + 1}: ${sh.alt[lang]}`}>
+                                <button type="button" data-zoom={sh.src} data-zoom-alt={sh.alt[lang]} data-zoom-group={`shots-${p.slug}`} aria-label={`${c.open[lang]} ${i + 1}: ${sh.alt[lang]}`}>
                                   <img src={sh.src} width={sh.w} height={sh.h} alt="" loading="lazy" decoding="async" />
                                 </button>
                               </li>
