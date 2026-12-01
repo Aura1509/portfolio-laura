@@ -81,7 +81,7 @@ Laura chose this direction (idea 6 of the second round) over the valley landscap
 ## The carousel
 
 - It is never tied to the scroll: arrows, numbers, the list, a drag (a face width turns one face, a flick carries on) and the arrow keys turn it; it settles with `expo.out` in 0.85 s on the nearest face of that project.
-- Both faces of each project carry its video. The face in front plays it muted and looped once the ring has rested 260 ms; a bar on that face pauses it, goes back five seconds or seeks, and a paused video stays paused until play. Faces darken with their angle and those beyond 118 degrees hide.
+- Both faces of each project carry its video. The face in front plays it muted and looped once the ring has rested 260 ms. Its bar (pause, back five seconds, seek) shows only with the pointer over the video, a key inside it, a tap on a touch screen or the video paused, and hides 2.4 s after the pointer leaves; a paused video stays paused until play. Faces darken with their angle and those beyond 118 degrees hide.
 - When the project in front changes, Laura's line changes with it (the main area's `data-say`), so she tells what she did in each one.
 
 ## Laura
@@ -91,7 +91,7 @@ Laura chose this direction (idea 6 of the second round) over the valley landscap
 - From 1024 px she walks the thread in a lane (`--lane`, 170 to 250 px): the left one, or the right one in the sections marked `sec--right`, whose window moves left to make room. Where the thread crosses over she follows it behind the windows (the thread and she sit under them), and in a lane she points with the arm toward the page at the `[data-spot]` crossing the middle of the screen, saying its `data-say` in a bubble above her head. Below 1024 px she walks in from the right edge wherever there is free room, in front of the page, and says the short line.
 - Hovering her makes her smile with both eyes closed and wave; a click also gets a short line of her own. She never winks.
 - The bubble: white, 16 px corners, Geist 500 at 14 px, a small square tail, a soft shadow; it types its text in.
-- The thread: a 2.4 px mint-white line with a 9 px mint glow under it (a second path, no filter), the route ahead dotted, the tip a small ringed dot. It runs down one lane, then crosses to the other behind the windows (from 16% above one section's end to 16% into the next), and its bends never swing more than 36 px past their anchors, so it never leaves the screen.
+- The thread: a 2.4 px mint-white line with a 9 px mint glow under it (a second path, no filter), the route ahead dotted, the tip a small ringed dot. It runs down one lane, then crosses to the other behind the windows (from 16% above one section's end to 16% into the next) in one soft S that leaves and joins each lane tangent to it, so no join shows a corner, and its bends never swing more than 36 px past their anchors.
 
 ## Motion
 

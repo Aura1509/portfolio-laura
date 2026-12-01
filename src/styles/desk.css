@@ -1075,7 +1075,9 @@ html.lr-hover body {
   transition: opacity 200ms ease, transform 240ms var(--ease-out);
   pointer-events: none;
 }
-.ring-face[data-front] .vbar {
+/* the bar shows only when wanted: the pointer over the video, a key inside it, a tap on a touch
+   screen (is-awake, a few seconds) or the video paused, so the picture stays clear while it plays */
+.ring-face[data-front]:is(:hover, :focus-within, .is-awake, .is-paused) .vbar {
   opacity: 1;
   transform: none;
   pointer-events: auto;

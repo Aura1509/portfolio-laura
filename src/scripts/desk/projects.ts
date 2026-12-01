@@ -28,6 +28,7 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
   const F = faces.length;
   const STEP = 360 / F;
   const canWebm = document.createElement('video').canPlayType('video/webm; codecs="vp9"') !== '';
+  const canHover = matchMedia('(hover: hover)').matches;
 
   const st = { angle: 0, R: 600, fw: 360 };
   let active = -1;
@@ -146,7 +147,19 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
       btn.querySelector('[data-icon-play]')?.toggleAttribute('hidden', on);
       btn.querySelector('[data-icon-pause]')?.toggleAttribute('hidden', !on);
       btn.setAttribute('aria-label', (on ? btn.dataset.labelPause : btn.dataset.labelPlay) ?? '');
+      // a paused video keeps its bar in view, with the play button ready
+      face.classList.toggle('is-paused', v.paused && !!v.src);
     };
+    // the bar wakes for a few seconds when the mouse moves over the video or a finger taps it
+    let sleep = 0;
+    const wake = () => {
+      face.classList.add('is-awake');
+      clearTimeout(sleep);
+      sleep = window.setTimeout(() => face.classList.remove('is-awake'), 2400);
+    };
+    face.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse') wake();
+    });
     v.addEventListener('play', setIcon);
     v.addEventListener('pause', setIcon);
     setIcon();
@@ -185,9 +198,15 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
       else v.addEventListener('loadedmetadata', go, { once: true });
     });
     seek.addEventListener('change', () => (scrubbing = false));
-    // a click on the picture itself pauses or plays it too
+    // a click on the picture pauses or plays it; on a touch screen the first tap only shows the bar
     v.addEventListener('click', () => {
-      if (performance.now() - dragEnd > 300) btn.click();
+      if (performance.now() - dragEnd < 300) return;
+      if (!canHover && !face.classList.contains('is-awake')) {
+        wake();
+        return;
+      }
+      wake();
+      btn.click();
     });
   }
 

@@ -21,6 +21,16 @@ const NS = 'http://www.w3.org/2000/svg';
 const r1 = (v: number) => +v.toFixed(1);
 const between = (v: number, a: number, b: number) => Math.min(Math.max(v, Math.min(a, b)), Math.max(a, b));
 
+/** an anchor's direction of travel: down where it shares a column with a neighbour, else smooth */
+function tangent(prev: Pt, cur: Pt, next: Pt) {
+  const lane = (prev !== cur && Math.abs(prev.x - cur.x) < 2) || (next !== cur && Math.abs(next.x - cur.x) < 2);
+  if (lane) return { x: 0, y: 1 };
+  const dx = next.x - prev.x;
+  const dy = Math.max(1, next.y - prev.y);
+  const l = Math.hypot(dx, dy);
+  return { x: dx / l, y: dy / l };
+}
+
 function buildPath(points: Pt[]) {
   const runs: Pt[][] = [[]];
   for (const p of points) {
@@ -39,14 +49,22 @@ function buildPath(points: Pt[]) {
       const p1 = run[i];
       const p2 = run[i + 1];
       const p3 = run[i + 2] ?? p2;
+      // each anchor's direction: straight down where it shares its column with a neighbour (a lane),
+      // so a crossing leaves one lane and joins the other tangent to it, with no corner
+      const t1 = tangent(p0, p1, p2);
+      const t2 = tangent(p1, p2, p3);
+      const dy = Math.max(1, p2.y - p1.y);
+      const straight = Math.abs(p2.x - p1.x) < 2;
+      // long handles on a crossing make it one soft S; a straight run keeps short ones
+      const len = straight ? dy / 3 : Math.max(dy * 0.5, Math.hypot(p2.x - p1.x, dy) * 0.22);
       // controls stay between the anchors' heights, so the route never climbs back up, and
-      // within a little of their columns, so a crossing never swings the line off the screen
-      const ay = between(p1.y + (p2.y - p0.y) / 7, p1.y, p2.y);
-      const by = between(p2.y - (p3.y - p1.y) / 7, ay, p2.y);
+      // within a little of their columns, so a bend never swings the line off the screen
+      const ay = between(p1.y + t1.y * len, p1.y, p2.y);
+      const by = between(p2.y - t2.y * len, ay, p2.y);
       const xlo = Math.min(p1.x, p2.x) - BULGE;
       const xhi = Math.max(p1.x, p2.x) + BULGE;
-      const ax = between(p1.x + (p2.x - p0.x) / 7, xlo, xhi);
-      const bx = between(p2.x - (p3.x - p1.x) / 7, xlo, xhi);
+      const ax = between(p1.x + t1.x * len, xlo, xhi);
+      const bx = between(p2.x - t2.x * len, xlo, xhi);
       const s: Seg = [x0, y0, r1(ax), r1(ay), r1(bx), r1(by), r1(p2.x), r1(p2.y)];
       d += ` C${s[2]} ${s[3]} ${s[4]} ${s[5]} ${s[6]} ${s[7]}`;
       segs.push(s);
