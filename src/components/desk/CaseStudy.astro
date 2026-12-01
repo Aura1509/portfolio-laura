@@ -79,10 +79,10 @@ const dir = `~/laura/proyectos/${p.slug}`;
       </Window>
     </div>
     <span class="tp tp--lane" data-trail style="top: 30%"></span>
-    <span class="tp tp--lane" data-trail style="bottom: 0"></span>
+    <span class="tp tp--lane" data-trail style="bottom: var(--cross)"></span>
   </section>
 
-  <section class="sec" id="video" data-sec="project" data-color={p.color}>
+  <section class="sec sec--right" id="video" data-sec="project" data-color={p.color}>
     <div class="col">
       <Window title={es ? 'Video' : 'Video'} path={`${dir}/${demo ? 'demo.mp4' : 'portada.webp'}`}>
         <div class="case-video">
@@ -147,8 +147,8 @@ const dir = `~/laura/proyectos/${p.slug}`;
         </div>
       </Window>
     </div>
-    <span class="tp tp--lane" data-trail style="top: 0"></span>
-    <span class="tp tp--lane" data-trail style="bottom: 0"></span>
+    <span class="tp tp--lane-r" data-trail style="top: var(--cross)"></span>
+    <span class="tp tp--lane-r" data-trail style="bottom: var(--cross)"></span>
   </section>
 
   {
@@ -172,13 +172,13 @@ const dir = `~/laura/proyectos/${p.slug}`;
             </ol>
           </Window>
         </div>
-        <span class="tp tp--lane" data-trail style="top: 0" />
-        <span class="tp tp--lane" data-trail style="bottom: 0" />
+        <span class="tp tp--lane" data-trail style="top: var(--cross)" />
+        <span class="tp tp--lane" data-trail style="bottom: var(--cross)" />
       </section>
     )
   }
 
-  <section class="sec" id="aporte" data-sec="project" data-color={p.color}>
+  <section class="sec sec--right" id="aporte" data-sec="project" data-color={p.color}>
     <div class="col">
       <Window title={s.work[lang]} path={`${dir}/aporte.md`}>
         <div class="case-did">
@@ -247,8 +247,8 @@ const dir = `~/laura/proyectos/${p.slug}`;
         </div>
       </Window>
     </div>
-    <span class="tp tp--lane" data-trail style="top: 0"></span>
-    <span class="tp tp--lane" data-trail style="bottom: 0"></span>
+    <span class="tp tp--lane-r" data-trail style="top: var(--cross)"></span>
+    <span class="tp tp--lane-r" data-trail style="bottom: var(--cross)"></span>
   </section>
 
   {
@@ -286,15 +286,15 @@ const dir = `~/laura/proyectos/${p.slug}`;
             </div>
           </Window>
         </div>
-        <span class="tp tp--lane" data-trail style="top: 0" />
-        <span class="tp tp--lane" data-trail style="bottom: 0" />
+        <span class="tp tp--lane" data-trail style="top: var(--cross)" />
+        <span class="tp tp--lane" data-trail style="bottom: var(--cross)" />
       </section>
     )
   }
 
   {
     p.mobile.length > 0 && (
-      <section class="sec" id="celular" data-sec="project" data-color={p.color}>
+      <section class="sec sec--right" id="celular" data-sec="project" data-color={p.color}>
         <div class="col">
           <Window title={es ? 'En el celular' : 'On a phone'} path={`${dir}/celular`}>
             <ul class="phones">
@@ -306,8 +306,8 @@ const dir = `~/laura/proyectos/${p.slug}`;
             </ul>
           </Window>
         </div>
-        <span class="tp tp--lane" data-trail style="top: 0" />
-        <span class="tp tp--lane" data-trail style="bottom: 0" />
+        <span class="tp tp--lane-r" data-trail style="top: var(--cross)" />
+        <span class="tp tp--lane-r" data-trail style="bottom: var(--cross)" />
       </section>
     )
   }
@@ -322,7 +322,7 @@ const dir = `~/laura/proyectos/${p.slug}`;
       </a>
       <a class="case__back case__back--end" href={`${home}#proyectos`}>{es ? 'Ver todos los proyectos' : 'See all projects'}</a>
     </div>
-    <span class="tp tp--lane" data-trail style="top: 0"></span>
+    <span class="tp tp--lane" data-trail style="top: var(--cross)"></span>
     <span class="tp tp--lane" data-trail style="bottom: 20%"></span>
   </section>
   <dialog class="zoom" slot="after" data-zoom-dialog>

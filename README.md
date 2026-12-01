@@ -1,6 +1,6 @@
 # Portafolio de Laura Salazar
 
-El portafolio es el escritorio de un computador de noche: una aurora boreal se mueve en el fondo de pantalla, cada sección se abre como una ventana, el dock de abajo marca en cuál vas y la versión chibi de Laura baja por un hilo de luz a la izquierda señalando con la mano lo que construyó y contándolo en una viñeta. Los cinco proyectos giran en un carrusel 360 a medida que haces scroll. Español en `/` e inglés en `/en/`.
+El portafolio es el escritorio de un computador de noche: una aurora boreal se mueve en el fondo de pantalla, cada sección se abre como una ventana, el dock de abajo marca en cuál vas y la versión chibi de Laura baja por un hilo de luz que pasa por detrás de las ventanas, de un lado al otro, señalando con la mano lo que construyó y contándolo en una viñeta. Los cinco proyectos giran en un carrusel 360 que se arrastra o se mueve con flechas. Español en `/` e inglés en `/en/`.
 
 Hecho con Astro 5, GSAP (ScrollTrigger), Lenis y WebGL (sin librerías 3D).
 
@@ -20,11 +20,11 @@ Necesita Node 22.12 o superior.
 - `src/layouts/Desk.astro`: el documento, el fondo de pantalla, la barra de menú y el dock.
 - `src/components/desk/`: las ventanas. `DeskHome.astro` junta la página (bienvenida, proyectos, experiencia, herramientas, sobre mí y contacto) y `CaseStudy.astro` es la página completa de cada proyecto. `Window.astro` es el marco de ventana que usan todas.
 - `src/components/desk/Projects.astro`: la ventana de proyectos. Diez pantallas en un anillo (dos por proyecto) y, debajo, el resumen, el rol, el stack, tres capturas y los enlaces del proyecto que queda al frente.
-- `src/scripts/desk/projects.ts`: el carrusel. En pantallas de al menos 1200 x 760 la ventana se queda quieta y el scroll gira el anillo, un proyecto por paso; en el resto se gira con las flechas, los números, arrastrando o con el teclado. El video del proyecto al frente se reproduce cuando el anillo se detiene.
+- `src/scripts/desk/projects.ts`: el carrusel. Se gira con las flechas, los números, la lista, arrastrando o con el teclado. El video del proyecto al frente arranca solo cuando el anillo se detiene y tiene su barra para pausar, volver cinco segundos o adelantar; cuando cambia el proyecto, Laura cuenta lo que hizo en él.
 - `src/scripts/desk/aurora.ts`: la aurora del fondo, un shader de WebGL a media resolución. Sus colores siguen la sección y, en proyectos, el color del proyecto al frente.
-- `src/scripts/desk/trail.ts`: el hilo de luz que se dibuja con el scroll en la columna izquierda, con el resto del camino punteado adelante. Pasa por anclas invisibles (`data-trail`) y le entrega la punta a Laura.
+- `src/scripts/desk/trail.ts`: el hilo de luz que se dibuja con el scroll, con el resto del camino punteado adelante. Baja por la columna izquierda o la derecha según la sección (`tp--lane` o `tp--lane-r`, y `sec--right` corre la ventana) y cruza de un lado al otro por detrás de las ventanas. Le entrega la punta a Laura.
 - `src/scripts/desk/main.ts`: scroll suave, el menú y el dock según la sección, el reloj con la hora de Cali, los videos de las páginas de proyecto, el visor de capturas y el botón de copiar correo.
-- `src/scripts/toon/` y `src/components/avatar/`: Laura animada. La grande de la bienvenida saluda y mueve la cabeza hacia el mouse; la chibi camina por el hilo, señala lo marcado con `data-spot` y dice el texto de `data-say`.
+- `src/scripts/toon/` y `src/components/avatar/`: Laura animada. La grande de la bienvenida saluda y mueve la cabeza hacia el mouse; la chibi (con las proporciones del mini de Kevin) camina por el hilo, señala lo marcado con `data-spot` y dice el texto de `data-say`. Si le pasas el mouse sonríe y saluda; si le das clic te dice algo. Las capas salen de `../avatar/tools/build_laura.py` y `build_chibi.py`.
 - `src/styles/desk.css`: colores, tipografía (Geist y Geist Mono) y todos los componentes.
 
 ## Dónde se editan los textos
@@ -48,7 +48,7 @@ Las capturas se tomaron en copias locales de cada sistema con datos de prueba.
 
 ## Accesibilidad
 
-Con `prefers-reduced-motion` no hay scroll suave, la aurora se queda quieta, el carrusel salta de un proyecto al otro sin girar y todo el contenido aparece completo. Sin WebGL queda una aurora pintada con CSS. Todo se puede usar con teclado: el carrusel gira con las flechas cuando tiene el foco.
+Con `prefers-reduced-motion` no hay scroll suave, la aurora se queda quieta, el carrusel salta de un proyecto al otro sin girar, los videos esperan a que les des play y todo el contenido aparece completo. Sin WebGL queda una aurora pintada con CSS. Todo se puede usar con teclado: el carrusel gira con las flechas cuando tiene el foco.
 
 ## Publicarlo
 

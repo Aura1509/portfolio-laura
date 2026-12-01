@@ -7,11 +7,11 @@ import { paths, type Lang } from '../../i18n/ui';
 import { marks } from '../../lib/text';
 
 /*
-  Proyectos: one window with the five projects. On a wide, tall screen the window holds
-  still while the scroll turns a 360 ring of their screens, one project per step; under
-  the ring, the front project's summary, role, stack, screenshots and links. Elsewhere the
-  ring turns with its arrows, its numbers or a drag. Laura points at the ring and says
-  what she did in the project in front (the stage's data-say follows it).
+  Proyectos: one window with the five projects. A 360 ring of their screens turns with its
+  arrows, its numbers, a drag or the arrow keys; under it, the front project's summary,
+  role, stack, screenshots and links. The front video plays with its own bar (pause, back
+  five seconds, seek). Laura points at the window and says what she did in the project in
+  front: the main area's data-say follows it.
 */
 interface Props {
   lang: Lang;
@@ -22,12 +22,13 @@ const s = copy.stop;
 const list = routeOrder.map((slug) => projects.find((p) => p.slug === slug)!).filter(Boolean);
 const live: Record<string, string> = { 'serious-game': 'https://aura1509.github.io/serious-game-frontend/' };
 const pad = (n: number) => String(n).padStart(2, '0');
-// two faces per project around the ring, so the neighbours of the front face are always other projects
+// two faces per project around the ring, so the neighbours of the front face are always other projects;
+// both carry the project's video (each with its own still), so whichever comes to the front plays
 const faces = [0, 1].flatMap((v) =>
   list.map((p, k) => {
     const demo = demos[p.slug];
     const still = v === 0 ? (demo?.poster ?? p.cover?.src ?? p.steps[0]?.shot.src) : (p.steps[1] ?? p.steps[0])?.shot.src;
-    return { p, k, v, still, demo: v === 0 ? demo : undefined };
+    return { p, k, v, still, demo };
   })
 );
 const first = places[list[0].slug];
@@ -61,7 +62,7 @@ const TOP = 6;
             </ol>
           </aside>
 
-          <div class="proj__main">
+          <div class="proj__main" data-spot data-say={first?.say[lang]} data-say-short={first?.short[0][lang]} data-spot-side="right" data-proj-spot>
             <div
               class="proj__ring"
               data-ring
@@ -69,10 +70,6 @@ const TOP = 6;
               aria-roledescription={lang === 'es' ? 'carrusel' : 'carousel'}
               aria-label={c.carousel[lang]}
               tabindex="0"
-              data-spot
-              data-say={first?.say[lang]}
-              data-say-short={first?.short[0][lang]}
-              data-spot-side="right"
             >
               <div class="ring-view">
                 <div class="ring" data-ring-turn>
@@ -88,18 +85,37 @@ const TOP = 6;
                           </div>
                           <div class="ring-face__media">
                             {f.demo ? (
-                              <video
-                                muted
-                                playsinline
-                                loop
-                                preload="none"
-                                poster={f.still}
-                                width={f.demo.w}
-                                height={f.demo.h}
-                                data-src={f.demo.src}
-                                data-webm={f.demo.webm}
-                                aria-label={`${c.video[lang]} ${f.p.name}`}
-                              />
+                              <>
+                                <video
+                                  muted
+                                  playsinline
+                                  loop
+                                  preload="none"
+                                  poster={f.still}
+                                  width={f.demo.w}
+                                  height={f.demo.h}
+                                  data-src={f.demo.src}
+                                  data-webm={f.demo.webm}
+                                  aria-label={`${c.video[lang]} ${f.p.name}`}
+                                />
+                                <div class="vbar" data-vbar>
+                                  <button class="vbar__btn" type="button" data-vplay aria-label={s.pause[lang]} data-label-play={s.play[lang]} data-label-pause={s.pause[lang]}>
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-icon-pause>
+                                      <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />
+                                    </svg>
+                                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-icon-play hidden>
+                                      <path d="M8 5.5v13l11-6.5z" />
+                                    </svg>
+                                  </button>
+                                  <button class="vbar__btn" type="button" data-vback aria-label={lang === 'es' ? 'Volver 5 segundos' : 'Back 5 seconds'}>
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                      <path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5" />
+                                    </svg>
+                                  </button>
+                                  <input class="vbar__seek" type="range" min="0" max="1000" value="0" step="1" data-vseek aria-label={lang === 'es' ? 'Posición del video' : 'Video position'} />
+                                  <span class="vbar__time mono" data-vtime>0:00</span>
+                                </div>
+                              </>
                             ) : (
                               f.still && <img src={f.still} alt="" width="2000" height="1250" loading="lazy" decoding="async" draggable="false" />
                             )}
@@ -132,8 +148,7 @@ const TOP = 6;
               <button class="ring-btn" type="button" data-step="1" aria-label={c.next[lang]}>
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
               </button>
-              <p class="proj__hint" data-hint-pin>{c.hint[lang]}</p>
-              <p class="proj__hint" data-hint-free>{c.hintFree[lang]}</p>
+              <p class="proj__hint">{c.hintFree[lang]}</p>
             </div>
 
             <div class="proj__details" aria-live="polite">
@@ -210,6 +225,5 @@ const TOP = 6;
     )}
   />
   <span class="tp tp--lane" data-trail style="top: 0"></span>
-  <span class="tp tp--lane" data-trail style="top: 50%"></span>
-  <span class="tp tp--lane" data-trail style="bottom: 0"></span>
+  <span class="tp tp--lane" data-trail style="bottom: var(--cross)"></span>
 </section>

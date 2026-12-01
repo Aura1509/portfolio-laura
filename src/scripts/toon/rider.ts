@@ -7,12 +7,14 @@ import { handoff } from './handoff';
   frame; she runs her own animation loop on top of the latest feed. She never covers text,
   tags, buttons or media, and neither does her bubble.
 
-  From 1024 px she lives in the left lane (--gutter + --lane on :root, the free column beside
-  every sheet): after the hero melts she walks down to the tip and follows it on screen (a
-  spring with a speed limit, so a fast scroll never leaves her behind), stepping while the
-  page moves, looking at the pointer when it stops. When a [data-spot] spans the middle of the
-  screen she points at it with her right arm (toward the sheets) and says its data-say in a
-  bubble above her head, wrapped to the lane's width.
+  From 1024 px she lives in a lane (--gutter + --lane on :root, the free column beside the
+  windows), the left one or, where the thread crosses over, its mirror on the right: after the
+  hero melts she walks down to the tip and follows it on screen (a spring with a speed limit,
+  so a fast scroll never leaves her behind), stepping while the page moves, looking at the
+  pointer when it stops. When a [data-spot] spans the middle of the screen she points at it
+  with the arm toward the page and says its data-say in a bubble above her head, wrapped to
+  the lane's width. Hovering her makes her smile (both eyes) and wave; a click also gets a
+  short line from her.
 
   Below 1024 px there is no lane: for the spot on screen she looks for a free place beside it
   (measured from the real text lines, buttons and media on screen), walks in from the right
@@ -218,6 +220,30 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
       const liftS = { x: 0, v: 0 };
       let curClear = true;
       let vis = 1;
+      // which lane the thread runs down right now (hysteresis keeps her from flickering mid-crossing)
+      let right = false;
+      // a click on her: a short line of her own for a few seconds
+      let chatUntil = -1;
+      let chatText = '';
+      let chatIdx = 0;
+      let meRect: { l: number; t: number; r: number; b: number } | null = null;
+      let meOp = 0;
+      const CHAT =
+        opts.lang === 'en'
+          ? ['Hi! Glad you stopped by.', 'I like building tools people use every day.', 'Want to see the code? It is on my GitHub.', 'Shall we talk? My email is under Contact.']
+          : ['¡Hola! Qué bueno que pasaste por aquí.', 'Me gusta construir herramientas que la gente usa todos los días.', '¿Quieres ver el código? Está en mi GitHub.', '¿Hablamos? Mi correo está en Contacto.'];
+      const isOver = (x: number, y: number) => !!meRect && meOp > 0.5 && x > meRect.l && x < meRect.r && y > meRect.t && y < meRect.b;
+      const onTap = (e: MouseEvent) => {
+        if ((e.target as Element).closest?.('a,button,input,select,textarea,video,label')) return;
+        if (!isOver(e.clientX, e.clientY)) return;
+        chatText = CHAT[chatIdx++ % CHAT.length];
+        chatUntil = clock + 3.4;
+        typed = 0;
+        mini.happy();
+        waveUntil = clock + 1.4;
+      };
+      addEventListener('click', onTap);
+      cleanup.push(() => removeEventListener('click', onTap));
 
       const setText = (text: string | null) => {
         if (text !== sayFor) {
@@ -379,67 +405,29 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
           const bd = body();
           const fig = bd.r - bd.l;
           const inLane = lane.w >= 100;
-          // in the lane she stands just left of the line, with room on her right for the pointing arm
-          const reach = (MR.shoulderR.x - MR.headCenter.x + 214) * size.k;
-          let cx = tipX - fig * 0.5 - 6;
-          let laneCx = cx;
+          // the thread runs down the left lane or the right one; she rides the lane it is in, just
+          // outside the line, with room toward the page for the pointing arm
           if (inLane) {
-            laneCx = clamp(cx, lane.l + fig * 0.5 + 2, lane.l + lane.w - reach - 4);
-            // where the trail swings out over the open valley she follows the tip, as far as
-            // nothing would be under her (checked against the page a few times a second)
-            if (clock - swingCheck > 0.1) {
-              swingCheck = clock;
-              const obs = obstacles(vw, vh);
-              const yv = tipY + 22 - size.feet.y;
-              const meAt = (c: number, dy: number) => {
-                const xv = c - size.feet.x + mr.left;
-                return { l: xv + bd.l, t: yv + dy + bd.t, r: xv + bd.r, b: yv + dy + bd.b };
-              };
-              const at = (c: number, dy = 0) => free(meAt(c, dy), obs);
-              // candidates: out along the swing toward the tip, then the lane itself, nearest first
-              const cands: number[] = [];
-              const want = clamp(cx, laneCx, vw - fig * 0.5 - 8);
-              for (let c = want; c > laneCx + 2; c -= 8) cands.push(c);
-              const lo = lane.l + fig * 0.5 + 2;
-              const hi = Math.max(lo, lane.l + lane.w - reach - 4);
-              cands.push(laneCx);
-              for (let d = 8; laneCx - d >= lo || laneCx + d <= hi; d += 8) {
-                if (laneCx - d >= lo) cands.push(laneCx - d);
-                if (laneCx + d <= hi) cands.push(laneCx + d);
-              }
-              // the trail's pins stay in view: a place clear of them; else the pin at her feet, as
-              // the waypoint she has arrived at; else (never hiding for a pin) one over it
-              const withPins = obs.concat(pins);
-              let found: number | undefined;
-              let dyFound = 0;
-              if (pins.length) {
-                found = cands.find((c) => free(meAt(c, 0), withPins, 2));
-                if (found === undefined) {
-                  outer: for (const c of cands) {
-                    const me = meAt(c, 0);
-                    for (const pn of pins) {
-                      if (me.l >= pn.r || me.r <= pn.l) continue;
-                      const dy = pn.t - 3 - me.b; // her feet just on top of the pin
-                      if (Math.abs(dy) > 160) continue;
-                      if (free(meAt(c, dy), withPins, 2)) {
-                        found = c;
-                        dyFound = dy;
-                        break outer;
-                      }
-                    }
-                  }
-                }
-              }
-              if (found === undefined) {
-                found = cands.find((c) => at(c));
-                dyFound = 0;
-              }
-              blocked = found === undefined;
-              swingCx = found ?? laneCx;
-              liftTo = blocked ? 0 : dyFound;
-              // where she is right now, on her way: if that covers anything she fades out until clear
-              curClear = cxS.x === null || at(cxS.x, liftS.x);
-            }
+            if (tipX > vw * 0.62) right = true;
+            else if (tipX < vw * 0.38) right = false;
+          } else right = false;
+          const laneL = right ? vw - lane.l - lane.w : lane.l;
+          const reach = (MR.shoulderR.x - MR.headCenter.x + 214) * size.k;
+          let cx = right ? tipX + fig * 0.5 + 6 : tipX - fig * 0.5 - 6;
+          let laneCx = cx;
+          const lo = right ? laneL + reach + 4 : laneL + fig * 0.5 + 2;
+          const hi = Math.max(lo, right ? laneL + lane.w - fig * 0.5 - 2 : laneL + lane.w - reach - 4);
+          if (inLane) {
+            laneCx = clamp(cx, lo, hi);
+            // on wide screens she lives behind the windows with the thread, so she never covers
+            // anything: in a lane she keeps room for her pointing arm; where the thread crosses
+            // over to the other lane she follows it, walking behind the windows on the way
+            // outward of the lane counts as in it: only a crossing toward the page takes her out
+            const tipInLane = right ? tipX >= laneL - 4 : tipX <= laneL + lane.w + 4;
+            swingCx = tipInLane ? laneCx : cx;
+            liftTo = 0;
+            blocked = false;
+            curClear = true;
             if (cxS.x === null) cxS.x = swingCx;
             const Kc = 90;
             cxS.v = clamp(cxS.v + (-Kc * ((cxS.x as number) - swingCx) - 2 * Math.sqrt(Kc) * cxS.v) * dt, -1400, 1400);
@@ -447,7 +435,7 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
             if (reduced) cxS.x = swingCx;
             cx = cxS.x as number;
           } else cx = clamp(tipX + fig * 0.5 + 10, size.w * 0.5, vw - size.w * 0.5);
-          const inLaneNow = !inLane || cx <= laneCx + 4;
+          const inLaneNow = !inLane || (right ? cx >= laneCx - 4 : cx <= laneCx + 4);
           let x = cx - size.feet.x;
           // stepping up onto a waypoint pin, on a spring
           if (inLane) {
@@ -480,16 +468,21 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
           box.style.opacity = op.toFixed(3);
           if (p > 0.95 && !wasSmall) {
             wasSmall = true;
-            mini.wink();
+            mini.happy();
             waveUntil = clock + 1.6;
           }
           if (p < 0.3) wasSmall = false;
 
           const br = box.getBoundingClientRect();
-          const over = pointer.x > br.left + br.width * 0.3 && pointer.x < br.right - br.width * 0.3 && pointer.y > br.top + br.height * 0.1 && pointer.y < br.bottom;
+          // her own body on screen: hovering it makes her smile and wave, a click gets a line
+          meRect = { l: x + bd.l * s + mr.left, t: y + bd.t * s + mr.top, r: x + bd.r * s + mr.left, b: y + bd.b * s + mr.top };
+          meOp = op;
+          const over = now - pointer.t < 1000 && isOver(pointer.x, pointer.y);
+          document.documentElement.classList.toggle('lr-hover', over);
           if (over && clock - hoverAt > 1.8 && op > 0.9) {
             hoverAt = clock;
             mini.happy();
+            waveUntil = Math.max(waveUntil, clock + 1.1);
           }
           const moving = Math.abs(velocity) > 60 && p2 > 0.4;
           const glide = Math.hypot(vx, inLane ? cxS.v : 0, vy) * (p2 > 0.4 ? 1 : 0);
@@ -498,23 +491,31 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
           inp.wave = clock < waveUntil ? 1 : 0;
 
           const fr = focus?.getBoundingClientRect();
-          if (focus && fr && inLaneNow && op > 0.5 && p2 > 0.98 && Math.abs(velocity) < 1100 && clock - focusSince > 0.15) {
-            const sh = fr.left + fr.width * 0.5 > br.left + br.width * 0.5 ? size.shoulderR : size.shoulderL;
-            const shx = x + sh.x + mr.left;
-            const shy = y + sh.y + mr.top;
-            const tx = clamp(shx, fr.left + 14, fr.right - 14);
-            const ty = clamp(shy, fr.top + 14, fr.bottom - 14);
-            inp.angle = Math.atan2(ty - shy, tx - shx);
-            inp.point = 1;
-            inp.lookX = clamp(Math.cos(inp.angle) * 0.85, -1, 1);
-            inp.lookY = clamp(Math.sin(inp.angle) * 0.6, -1, 1);
-            // the bubble above her head, inside the lane, under the header
-            const text = focus.dataset.say || '';
+          const chatting = clock < chatUntil && op > 0.5;
+          if (chatting || (focus && fr && inLaneNow && op > 0.5 && p2 > 0.98 && Math.abs(velocity) < 1100 && clock - focusSince > 0.15)) {
+            if (chatting || !focus || !fr) {
+              // talking to the visitor: no pointing, looking out of the page
+              inp.point = 0;
+              inp.lookX = 0;
+              inp.lookY = -0.1;
+            } else {
+              const sh = fr.left + fr.width * 0.5 > br.left + br.width * 0.5 ? size.shoulderR : size.shoulderL;
+              const shx = x + sh.x + mr.left;
+              const shy = y + sh.y + mr.top;
+              const tx = clamp(shx, fr.left + 14, fr.right - 14);
+              const ty = clamp(shy, fr.top + 14, fr.bottom - 14);
+              inp.angle = Math.atan2(ty - shy, tx - shx);
+              inp.point = 1;
+              inp.lookX = clamp(Math.cos(inp.angle) * 0.85, -1, 1);
+              inp.lookY = clamp(Math.sin(inp.angle) * 0.6, -1, 1);
+            }
+            // the bubble above her head, inside her lane, under the header
+            const text = chatting ? chatText : focus?.dataset.say || '';
             setText(text || null);
             const w = say.offsetWidth;
             const h = say.offsetHeight;
             const headTop = y + bd.t;
-            const left = inLane ? lane.l + 2 : clamp(x + size.head.x - w * 0.5, 12, vw - w - 12);
+            const left = inLane ? laneL + 2 : clamp(x + size.head.x - w * 0.5, 12, vw - w - 12);
             const top = headTop - h - 12;
             if (top + mr.top < 72) say.classList.remove('is-on');
             say.classList.remove('is-side');
@@ -598,6 +599,12 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
           }
           box.style.transform = `translate3d(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px, 0)`;
           box.style.opacity = '1';
+          // a tap on her gets a smile and a line too
+          {
+            const bp = body();
+            meRect = { l: pos.x + bp.l + mr.left, t: pos.y + bp.t + mr.top, r: pos.x + bp.r + mr.left, b: pos.y + bp.b + mr.top };
+            meOp = place ? 1 : 0;
+          }
           const speed = Math.hypot(pv.x, pv.y);
           inp.walk = reduced ? 0 : speed > 25 ? clamp(speed / 420, 0.45, 1) : 0;
           inp.lean = 0;
@@ -607,7 +614,7 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
             arrivedFor = place;
             arrivedAt = clock;
             if (place.x > vw * 0.5) waveUntil = clock + 1.1; // a hello, her raised hand going off the edge
-            else mini.wink();
+            else mini.happy();
           }
           inp.wave = clock < waveUntil ? 1 : 0;
           if (place) {

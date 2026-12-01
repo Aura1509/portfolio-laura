@@ -479,12 +479,35 @@ main {
   height: 1px;
   pointer-events: none;
 }
+/* the thread runs down the lane on the left or, in the sections that keep it there, on the right,
+   crossing over behind the windows: --cross is how far inside each section the crossing starts and ends */
+:root {
+  --cross: 16%;
+}
 .tp--lane {
   left: calc(var(--gutter) * 0.5);
+}
+.tp--lane-r {
+  right: calc(var(--gutter) * 0.5);
 }
 @media (min-width: 1024px) {
   .tp--lane {
     left: calc(var(--gutter) + var(--lane) * 0.42);
+  }
+  .tp--lane-r {
+    right: calc(var(--gutter) + var(--lane) * 0.42);
+  }
+  .sec--right .col {
+    margin-left: max(var(--gutter), calc((100% - var(--lane) - var(--col)) / 2));
+  }
+}
+html.lr-hover body {
+  cursor: pointer;
+}
+/* on wide screens Laura and her thread live behind the windows; on phones she stands in front */
+@media (min-width: 1024px) {
+  body .lr-layer {
+    z-index: 1;
   }
 }
 .trail {
@@ -847,9 +870,6 @@ main {
 /* ---------- projects ---------- */
 
 .projects {
-  padding: 0;
-}
-.projects__sticky {
   padding: clamp(64px, 12vh, 130px) 0;
 }
 .proj {
@@ -1036,6 +1056,98 @@ main {
   object-fit: cover;
   object-position: 50% 0;
 }
+.vbar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 5px;
+  border-radius: 10px;
+  background: rgb(8 12 22 / 0.72);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 200ms ease, transform 240ms var(--ease-out);
+  pointer-events: none;
+}
+.ring-face[data-front] .vbar {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.vbar__btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: #fff;
+  transition: background-color 150ms ease, transform 150ms var(--ease-out);
+}
+.vbar__btn:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+.vbar__btn:active {
+  transform: scale(0.94);
+}
+.vbar__btn svg {
+  width: 16px;
+  height: 16px;
+}
+.vbar__seek {
+  --p: 0%;
+  flex: 1;
+  min-width: 0;
+  height: 18px;
+  margin: 0 4px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.vbar__seek::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--mint) var(--p), rgb(255 255 255 / 0.22) var(--p));
+}
+.vbar__seek::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--mint) var(--p), rgb(255 255 255 / 0.22) var(--p));
+}
+.vbar__seek::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
+}
+.vbar__seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+}
+.vbar__time {
+  flex: none;
+  min-width: 30px;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ring-face[data-front] video {
+  cursor: pointer;
+}
 .ring-face__shade {
   position: absolute;
   inset: 0;
@@ -1120,15 +1232,6 @@ main {
 }
 .ring {
   margin-top: -22px;
-}
-[data-hint-pin] {
-  display: none;
-}
-.is-pin [data-hint-pin] {
-  display: block;
-}
-.is-pin [data-hint-free] {
-  display: none;
 }
 .proj__details {
   display: grid;
@@ -2112,38 +2215,6 @@ body .lr-say.is-small {
     display: grid;
   }
 }
-@media (min-width: 1200px) and (min-height: 760px) {
-  .js .projects {
-    height: calc(100svh + (var(--n) - 1) * 72svh);
-  }
-  .js .projects__sticky {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    display: flex;
-    align-items: center;
-    padding: calc(var(--menubar-h) + 14px) 0 var(--dock-zone);
-  }
-  .js .projects__sticky > .col {
-    height: 100%;
-  }
-  .js .win--projects {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-  }
-  .js .win--projects .win__body {
-    flex: 1;
-    min-height: 0;
-  }
-  .js .projects .proj__side {
-    overflow: auto;
-  }
-  .js .projects .proj__ring {
-    height: auto;
-  }
-}
-
 /* ---------- smaller screens ---------- */
 
 @media (max-width: 1023px) {

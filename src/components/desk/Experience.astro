@@ -16,7 +16,7 @@ const sayFor: Record<number, { es: string; en: string; short: { es: string; en: 
 };
 ---
 
-<section class="sec sec--journey" id="experiencia" data-sec="journey">
+<section class="sec sec--journey sec--right" id="experiencia" data-sec="journey">
   <div class="col">
     <Window title={copy.windows.journey[lang]} path="~/laura/experiencia" class="win--journey">
       <div class="journey">
@@ -67,6 +67,6 @@ const sayFor: Record<number, { es: string; en: string; short: { es: string; en: 
       </div>
     </Window>
   </div>
-  <span class="tp tp--lane" data-trail style="top: 0"></span>
-  <span class="tp tp--lane" data-trail style="bottom: 0"></span>
+  <span class="tp tp--lane-r" data-trail style="top: var(--cross)"></span>
+  <span class="tp tp--lane-r" data-trail style="bottom: var(--cross)"></span>
 </section>

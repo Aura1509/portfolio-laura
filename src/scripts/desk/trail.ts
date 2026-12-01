@@ -14,6 +14,8 @@ type Pt = { x: number; y: number; gap: boolean };
 type Seg = [number, number, number, number, number, number, number, number];
 
 const TIP = 0.62;
+// how far a bend may swing past its two anchors' columns
+const BULGE = 36;
 const STEP = 5;
 const NS = 'http://www.w3.org/2000/svg';
 const r1 = (v: number) => +v.toFixed(1);
@@ -37,10 +39,15 @@ function buildPath(points: Pt[]) {
       const p1 = run[i];
       const p2 = run[i + 1];
       const p3 = run[i + 2] ?? p2;
-      // controls stay between the anchors' heights, so the route never climbs back up
+      // controls stay between the anchors' heights, so the route never climbs back up, and
+      // within a little of their columns, so a crossing never swings the line off the screen
       const ay = between(p1.y + (p2.y - p0.y) / 7, p1.y, p2.y);
       const by = between(p2.y - (p3.y - p1.y) / 7, ay, p2.y);
-      const s: Seg = [x0, y0, r1(p1.x + (p2.x - p0.x) / 7), r1(ay), r1(p2.x - (p3.x - p1.x) / 7), r1(by), r1(p2.x), r1(p2.y)];
+      const xlo = Math.min(p1.x, p2.x) - BULGE;
+      const xhi = Math.max(p1.x, p2.x) + BULGE;
+      const ax = between(p1.x + (p2.x - p0.x) / 7, xlo, xhi);
+      const bx = between(p2.x - (p3.x - p1.x) / 7, xlo, xhi);
+      const s: Seg = [x0, y0, r1(ax), r1(ay), r1(bx), r1(by), r1(p2.x), r1(p2.y)];
       d += ` C${s[2]} ${s[3]} ${s[4]} ${s[5]} ${s[6]} ${s[7]}`;
       segs.push(s);
       x0 = s[6];

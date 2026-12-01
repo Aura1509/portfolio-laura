@@ -32,7 +32,9 @@ export function createStage(fig: HTMLElement): Stage {
   let dead = false;
   const cleanups: (() => void)[] = [];
   const dpr = () => Math.min(2, devicePixelRatio || 1);
-  const hi = fig.offsetHeight * dpr() > R.height * 1.15;
+  // the sharp set whenever the figure is shown anywhere near its own size: halving a 2x
+  // picture in the GPU (mipmapped) stays crisp, stretching the 1x one goes soft
+  const hi = fig.offsetHeight * dpr() > R.height * 0.6;
   const base = '/media/laura/toon/toon-';
   const v = (n: string) => `${base}${n}${hi ? '@2x' : ''}.webp`;
 

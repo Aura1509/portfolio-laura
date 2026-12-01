@@ -46,9 +46,13 @@ const DOWN_R = 80.8 * DEG;
 // where the hanging arm hands over to the pointing one: 45 degrees below level
 const MID_L = 135 * DEG;
 const MID_R = 45 * DEG;
+// how far above level an arm may point: further up it would cross the big chibi head's face
+const UP = 45 * DEG;
 
 /** room above the figure for a raised hand and a hop, in layer pixels */
 export const MINI_TOP = 40;
+/** the head's look offsets below were tuned on a head 192 px wide: they grow with it */
+const HU = R.headW / 192;
 
 export type MiniInput = {
   walk: number; // 0 standing to 1 brisk
@@ -113,10 +117,10 @@ export function createMini(imgs: MiniImages) {
       step(sp.point, wantSide === side ? inp.point : 0, 48, 0.85, dt);
       // the target angle on this arm's half, the spring turning the shortest way
       let a = inp.angle;
-      if (side === 'l') a = clamp(((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), 95 * DEG, 265 * DEG);
+      if (side === 'l') a = clamp(((a % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI), 95 * DEG, Math.PI + UP);
       else {
         a = Math.atan2(Math.sin(a), Math.cos(a));
-        a = clamp(a, -85 * DEG, 85 * DEG);
+        a = clamp(a, -UP, 85 * DEG);
       }
       step(sp.ang, a, 90, 0.8, dt);
       const walk = clamp(sp.walk.x);
@@ -180,19 +184,22 @@ export function createMini(imgs: MiniImages) {
       const u1 = sm(pt / 0.5); // the hanging arm swings out to the hand-over angle
       const u2 = sm((pt - 0.5) / 0.5); // the pointing arm turns from there to the target
       const xf = sm((pt - 0.42) / 0.16); // the short cross-fade at the hand-over
-      const drawArm = (which: 'l' | 'r') => {
+      // an arm raised above level is drawn over the head (the big chibi head would hide it); at
+      // level it is clear of the head, so it changes sides unseen
+      const raised = (dir: number) => Math.sin(dir) < 0;
+      const drawArm = (which: 'l' | 'r', front: boolean) => {
         const sh = which === 'l' ? R.shoulderL : R.shoulderR;
         const swing = (which === 'l' ? sp.armL.x : sp.armR.x) * DEG;
         const down = which === 'l' ? imgs['arm-l'] : imgs['arm-r'];
         const ptImg = which === 'l' ? imgs['point-l'] : imgs['point-r'];
+        const restDown = which === 'l' ? DOWN_L : DOWN_R;
         if (which !== side || pt < 0.01) {
           // a wave with the right hand: the arm comes up beside the head, the hand rocking
           const w = which === 'r' ? wave : 0;
           const up = w * (-118 + Math.sin(t * 12) * 16) * DEG;
-          put(ctx, down, sh.x, sh.y, swing + up);
+          if (raised(restDown + swing + up) === front) put(ctx, down, sh.x, sh.y, swing + up);
           return;
         }
-        const restDown = which === 'l' ? DOWN_L : DOWN_R;
         const mid = which === 'l' ? MID_L : MID_R;
         const rest = which === 'l' ? R.pointRest.l : R.pointRest.r;
         const target = sp.ang.x;
@@ -200,19 +207,19 @@ export function createMini(imgs: MiniImages) {
         const downRot = (mid - restDown) * u1 + swing * (1 - u1);
         // the pointing arm, from the hand-over angle to the target
         const dir = mid + (target - mid) * u2;
-        put(ctx, down, sh.x, sh.y, downRot, 1 - xf);
-        put(ctx, ptImg, sh.x, sh.y, dir - rest, xf);
+        if (raised(restDown + downRot) === front) put(ctx, down, sh.x, sh.y, downRot, 1 - xf);
+        if (raised(dir) === front) put(ctx, ptImg, sh.x, sh.y, dir - rest, xf);
       };
-      drawArm('l');
-      drawArm('r');
+      drawArm('l', false);
+      drawArm('r', false);
 
       // head looks, the face slides further
       ctx.save();
-      ctx.translate(R.neck.x + sp.hx.x * 5, R.neck.y + sp.hy.x * 4 + bob * 0.3);
+      ctx.translate(R.neck.x + sp.hx.x * 5 * HU, R.neck.y + sp.hy.x * 4 * HU + bob * 0.3);
       ctx.rotate((sp.hx.x * 6 + Math.sin(t * 1.1) * 0.8) * DEG);
       ctx.translate(-R.neck.x, -R.neck.y);
       ctx.drawImage(imgs.head, 0, 0);
-      ctx.translate(sp.hx.x * 8, sp.hy.x * 5);
+      ctx.translate(sp.hx.x * 8 * HU, sp.hy.x * 5 * HU);
       ctx.drawImage(imgs.face, 0, 0);
       // blinks, a happy squint, a wink of the left eye
       const b = blinkAt >= 0 ? blinkCurve(t - blinkAt) : 0;
@@ -236,6 +243,8 @@ export function createMini(imgs: MiniImages) {
         ctx.restore();
       }
       ctx.restore();
+      drawArm('l', true);
+      drawArm('r', true);
       ctx.restore();
     },
   };
@@ -263,6 +272,6 @@ export function miniSize(figW: number) {
     head: { x: R.headCenter.x * k, y: (R.headCenter.y + MINI_TOP) * k },
     shoulderL: { x: R.shoulderL.x * k, y: (R.shoulderL.y + MINI_TOP) * k },
     shoulderR: { x: R.shoulderR.x * k, y: (R.shoulderR.y + MINI_TOP) * k },
-    headW: 192 * k,
+    headW: R.headW * k,
   };
 }

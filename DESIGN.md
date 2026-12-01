@@ -80,23 +80,24 @@ Laura chose this direction (idea 6 of the second round) over the valley landscap
 
 ## The carousel
 
-- Wide and tall screens (1200 px wide and 760 px tall or more): the section is `100svh + 4 x 72svh` tall and the window sticks. The scroll maps to a position from 0 to 4; each step holds on its project for the outer 22% at each end and turns in the middle (a smoothstep). Buttons scroll the page to the project.
-- Everywhere else: arrows, numbers, a drag (a face width turns one face, a flick carries on) and the arrow keys; it settles with `expo.out` in 0.85 s on the nearest face of that project.
-- The face in front plays its project's video, muted and looped, once the ring has rested 260 ms; others wait with their posters. Faces darken with their angle and those beyond 118 degrees hide.
+- It is never tied to the scroll: arrows, numbers, the list, a drag (a face width turns one face, a flick carries on) and the arrow keys turn it; it settles with `expo.out` in 0.85 s on the nearest face of that project.
+- Both faces of each project carry its video. The face in front plays it muted and looped once the ring has rested 260 ms; a bar on that face pauses it, goes back five seconds or seeks, and a paused video stays paused until play. Faces darken with their angle and those beyond 118 degrees hide.
+- When the project in front changes, Laura's line changes with it (the main area's `data-say`), so she tells what she did in each one.
 
 ## Laura
 
 - The big toon of the welcome window melts into the chibi as the page scrolls (`src/scripts/toon/hero.ts`, `handoff.ts`).
 - The chibi has Kevin's mini proportions: the head about half her height, a short body.
-- From 1024 px she walks the thread in the left lane (`--lane`, 170 to 250 px) and points with her right arm at the `[data-spot]` crossing the middle of the screen, saying its `data-say` in a bubble above her head. Below 1024 px she walks in from the right edge wherever there is free room and says the short line.
+- From 1024 px she walks the thread in a lane (`--lane`, 170 to 250 px): the left one, or the right one in the sections marked `sec--right`, whose window moves left to make room. Where the thread crosses over she follows it behind the windows (the thread and she sit under them), and in a lane she points with the arm toward the page at the `[data-spot]` crossing the middle of the screen, saying its `data-say` in a bubble above her head. Below 1024 px she walks in from the right edge wherever there is free room, in front of the page, and says the short line.
+- Hovering her makes her smile with both eyes closed and wave; a click also gets a short line of her own. She never winks.
 - The bubble: white, 16 px corners, Geist 500 at 14 px, a small square tail, a soft shadow; it types its text in.
-- The thread: a 2.4 px mint-white line with a 9 px mint glow under it (a second path, no filter), the route ahead dotted, the tip a small ringed dot.
+- The thread: a 2.4 px mint-white line with a 9 px mint glow under it (a second path, no filter), the route ahead dotted, the tip a small ringed dot. It runs down one lane, then crosses to the other behind the windows (from 16% above one section's end to 16% into the next), and its bends never swing more than 36 px past their anchors, so it never leaves the screen.
 
 ## Motion
 
 - Strong ease-out (`cubic-bezier(0.23, 1, 0.32, 1)`) for entrances and presses; buttons press to 0.97.
 - Smooth scroll with Lenis; everything scroll-driven reads the same scroll in the GSAP ticker.
-- With reduced motion: no smooth scroll, the aurora draws one still frame per change, windows appear without rising, the carousel jumps between projects and videos wait for a click.
+- With reduced motion: no smooth scroll, the aurora draws one still frame per change, windows appear without rising, the carousel jumps between projects and videos wait for play.
 
 ## Don't
 

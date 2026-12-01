@@ -26,7 +26,7 @@ if (!reduced) {
 }
 
 const scrollToEl = (el: Element, immediate = false) => {
-  const offset = el.id === 'inicio' || el.id === 'proyectos' ? 0 : -(MENU_H + 14);
+  const offset = el.id === 'inicio' ? 0 : -(MENU_H + 14);
   if (lenis) lenis.scrollTo(el as HTMLElement, { offset, duration: 1.4, immediate });
   else el.scrollIntoView({ behavior: immediate || reduced ? 'auto' : 'smooth' });
 };
@@ -177,8 +177,6 @@ const projSec = document.querySelector<HTMLElement>('[data-projects]');
 const projects = projSec
   ? mountProjects(projSec, {
       reduced,
-      lenis,
-      offset: () => MENU_H,
       onActive: (_k, color) => {
         projectColor = color;
         lastPal = '';

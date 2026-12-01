@@ -57,13 +57,12 @@ export const demos: Record<string, Demo> = {
     poster: '/media/serious-game/poster.webp',
     w: 1600,
     h: 1000,
-    total: 41.27,
+    total: 39.2,
     chapters: [
-      { t: 0, label: { es: 'Empieza el juego', en: 'Starts the game' } },
-      { t: 2.1, label: { es: 'Recorre el campus con el robot', en: 'Walks the campus with the robot' } },
-      { t: 10.9, label: { es: 'Entra al aula del reto H1', en: 'Enters the H1 classroom' } },
-      { t: 18.5, label: { es: 'Corrige el código y pide una pista', en: 'Fixes the code and asks for a hint' } },
-      { t: 30.1, label: { es: 'Supera las dos partes del reto', en: 'Passes both parts of the challenge' } },
+      { t: 0, label: { es: 'Recorre el campus con el robot', en: 'Walks the campus with the robot' } },
+      { t: 8.83, label: { es: 'Entra al aula del reto H1', en: 'Enters the H1 classroom' } },
+      { t: 16.43, label: { es: 'Corrige el código y pide una pista', en: 'Fixes the code and asks for a hint' } },
+      { t: 28.03, label: { es: 'Supera las dos partes del reto', en: 'Passes both parts of the challenge' } },
     ],
     note: {
       es: 'grabación del prototipo publicado, con el recorrido y la escritura acelerados',
