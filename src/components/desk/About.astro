@@ -13,7 +13,7 @@ const { lang } = Astro.props;
 
 <section class="sec sec--about sec--right" id="sobre-mi" data-sec="about">
   <div class="col">
-    <Window title={copy.windows.about[lang]} path="~/laura/sobre-mi.txt" class="win--about">
+    <Window title={copy.windows.about[lang]} path={lang === 'es' ? '~/laura/sobre-mi.txt' : '~/laura/about.txt'} class="win--about">
       <div class="about">
         <figure class="about__photo" data-spot data-say={copy.about.say[lang]} data-say-short={copy.about.sayShort[lang]} data-spot-side="right">
           <img

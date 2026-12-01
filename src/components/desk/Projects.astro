@@ -40,7 +40,7 @@ const TOP = 6;
 <section class="sec projects" id="proyectos" data-sec="projects" data-projects style={`--n:${list.length}`}>
   <div class="projects__sticky" data-projects-sticky>
     <div class="col">
-      <Window title={copy.windows.projects[lang]} path="~/laura/proyectos" class="win--projects">
+      <Window title={copy.windows.projects[lang]} path={lang === 'es' ? '~/laura/proyectos' : '~/laura/projects'} class="win--projects">
         <div class="proj">
           <aside class="proj__side">
             <h2 class="proj__h">{c.heading[lang]}</h2>

@@ -482,7 +482,7 @@ main {
 /* the thread runs down the lane on the left or, in the sections that keep it there, on the right,
    crossing over behind the windows: --cross is how far inside each section the crossing starts and ends */
 :root {
-  --cross: 16%;
+  --cross: 27%;
 }
 .tp--lane {
   left: calc(var(--gutter) * 0.5);

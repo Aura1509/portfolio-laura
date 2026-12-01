@@ -1,6 +1,6 @@
 # Portafolio de Laura Salazar
 
-El portafolio es el escritorio de un computador de noche: una aurora boreal se mueve en el fondo de pantalla, cada sección se abre como una ventana, el dock de abajo marca en cuál vas y la versión chibi de Laura baja por un hilo de luz que pasa por detrás de las ventanas, de un lado al otro, señalando con la mano lo que construyó y contándolo en una viñeta. Los cinco proyectos giran en un carrusel 360 que se arrastra o se mueve con flechas. Español en `/` e inglés en `/en/`.
+El portafolio es el escritorio de un computador de noche: una aurora boreal se mueve en el fondo de pantalla, cada sección se abre como una ventana, el dock de abajo marca en cuál vas y la versión chibi de Laura baja por un hilo de luz que pasa por detrás de las ventanas, de un lado al otro, señalando con la mano lo que construyó y contándolo en una viñeta. Los cinco proyectos giran en un carrusel 360 que se arrastra o se mueve con flechas. Inglés en `/` (el idioma por defecto) y español en `/es/`; las direcciones viejas (`/en/...` y `/proyectos/...`) redirigen a las nuevas.
 
 Hecho con Astro 5, GSAP (ScrollTrigger), Lenis y WebGL (sin librerías 3D).
 

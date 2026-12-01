@@ -18,7 +18,7 @@ const sayFor: Record<number, { es: string; en: string; short: { es: string; en: 
 
 <section class="sec sec--journey sec--right" id="experiencia" data-sec="journey">
   <div class="col">
-    <Window title={copy.windows.journey[lang]} path="~/laura/experiencia" class="win--journey">
+    <Window title={copy.windows.journey[lang]} path={lang === 'es' ? '~/laura/experiencia' : '~/laura/experience'} class="win--journey">
       <div class="journey">
         <div class="journey__intro">
           <h2 class="h2">{j.heading[lang]}</h2>

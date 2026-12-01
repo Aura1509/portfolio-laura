@@ -3,9 +3,10 @@ export type L = Record<Lang, string>;
 
 export const t = (value: L, lang: Lang) => value[lang];
 
+// English is the default language at the root; Spanish lives under /es/
 export const paths = {
-  home: (lang: Lang) => (lang === 'es' ? '/' : '/en/'),
-  project: (lang: Lang, slug: string) => (lang === 'es' ? `/proyectos/${slug}/` : `/en/projects/${slug}/`),
+  home: (lang: Lang) => (lang === 'en' ? '/' : '/es/'),
+  project: (lang: Lang, slug: string) => (lang === 'en' ? `/projects/${slug}/` : `/es/proyectos/${slug}/`),
 };
 
 export const ui = {

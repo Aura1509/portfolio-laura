@@ -1,6 +1,6 @@
 ---
-import CaseStudy from '../../../components/desk/CaseStudy.astro';
-import { projects } from '../../../data/projects';
+import CaseStudy from '../../components/desk/CaseStudy.astro';
+import { projects } from '../../data/projects';
 
 export function getStaticPaths() {
   return projects.map((p) => ({ params: { slug: p.slug }, props: { project: p } }));

@@ -55,8 +55,10 @@ function buildPath(points: Pt[]) {
       const t2 = tangent(p1, p2, p3);
       const dy = Math.max(1, p2.y - p1.y);
       const straight = Math.abs(p2.x - p1.x) < 2;
-      // long handles on a crossing make it one soft S; a straight run keeps short ones
-      const len = straight ? dy / 3 : Math.max(dy * 0.5, Math.hypot(p2.x - p1.x, dy) * 0.22);
+      // a crossing's two handles each reach half its height, so they meet in the middle and the S
+      // turns as wide as the crossing is tall (longer ones would be clamped and pinch a corner);
+      // a straight run keeps short ones
+      const len = straight ? dy / 3 : dy * 0.5;
       // controls stay between the anchors' heights, so the route never climbs back up, and
       // within a little of their columns, so a bend never swings the line off the screen
       const ay = between(p1.y + t1.y * len, p1.y, p2.y);

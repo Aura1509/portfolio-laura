@@ -40,7 +40,7 @@ const offLabel = es ? 'En mi día a día' : 'In my daily work';
 
 <section class="sec sec--pack" id="herramientas" data-sec="pack">
   <div class="col">
-    <Window title={copy.windows.pack[lang]} path="~/laura/herramientas" class="win--pack">
+    <Window title={copy.windows.pack[lang]} path={lang === 'es' ? '~/laura/herramientas' : '~/laura/tools'} class="win--pack">
       <div class="pack" data-toolbox>
         <div class="pack__head">
           <div>

@@ -13,7 +13,7 @@ const c = copy.camp;
 
 <section class="sec sec--contact" id="contacto" data-sec="camp">
   <div class="col">
-    <Window title={copy.windows.contact[lang]} path="~/laura/contacto" class="win--contact">
+    <Window title={copy.windows.contact[lang]} path={lang === 'es' ? '~/laura/contacto' : '~/laura/contact'} class="win--contact">
       <div class="contact">
         <h2 class="contact__title">{c.heading[lang]}</h2>
         <p class="lede">{contact.lede[lang]}</p>

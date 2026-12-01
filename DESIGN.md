@@ -76,7 +76,7 @@ Laura chose this direction (idea 6 of the second round) over the valley landscap
 - Herramientas: tools in two groups with their Devicon logo and the projects where each one was used; the AWS learning note in a dashed amber box. Black logos are inverted with a hue rotation so their colors survive.
 - Sobre mí: her real photo and the paragraphs with highlighted phrases, then the facts.
 - Contacto: "Hablemos", the email with a copy button, the CV and GitHub buttons, and the footer under the window.
-- Case pages (`/proyectos/<slug>/`): the same desktop with the project's color in the aurora. Windows for the head, the video with chapters and credits, screen by screen, what she did with how it works, decisions and numbers, SIRE's 24 reports and monthly commits, the phone screens, and the next project.
+- Case pages (`/projects/<slug>/`, in Spanish `/es/proyectos/<slug>/`; English is the default language at the root): the same desktop with the project's color in the aurora. Windows for the head, the video with chapters and credits, screen by screen, what she did with how it works, decisions and numbers, SIRE's 24 reports and monthly commits, the phone screens, and the next project.
 
 ## The carousel
 
@@ -91,7 +91,7 @@ Laura chose this direction (idea 6 of the second round) over the valley landscap
 - From 1024 px she walks the thread in a lane (`--lane`, 170 to 250 px): the left one, or the right one in the sections marked `sec--right`, whose window moves left to make room. Where the thread crosses over she follows it behind the windows (the thread and she sit under them), and in a lane she points with the arm toward the page at the `[data-spot]` crossing the middle of the screen, saying its `data-say` in a bubble above her head. Below 1024 px she walks in from the right edge wherever there is free room, in front of the page, and says the short line.
 - Hovering her makes her smile with both eyes closed and hop; a click also gets a short line of her own. She never winks, and she never raises her hanging arm to wave (on the chibi it folds oddly beside the big head).
 - The bubble: white, 16 px corners, Geist 500 at 14 px, a small square tail, a soft shadow; it types its text in.
-- The thread: a 2.4 px mint-white line with a 9 px mint glow under it (a second path, no filter), the route ahead dotted, the tip a small ringed dot. It runs down one lane, then crosses to the other behind the windows (from 16% above one section's end to 16% into the next) in one soft S that leaves and joins each lane tangent to it, so no join shows a corner, and its bends never swing more than 36 px past their anchors.
+- The thread: a 2.4 px mint-white line with a 9 px mint glow under it (a second path, no filter), the route ahead dotted, the tip a small ringed dot. It runs down one lane, then crosses to the other behind the windows (from 27% above one section's end to 27% into the next) in one soft S whose two handles each reach half its height, leaving and joining each lane tangent to it, so every turn is as round as the crossing is tall, and its bends never swing more than 36 px past their anchors.
 
 ## Motion
 

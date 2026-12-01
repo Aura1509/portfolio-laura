@@ -44,7 +44,7 @@ const monthLabel = (k: string) =>
   new Date(k + '-15T12:00:00Z').toLocaleDateString(es ? 'es-CO' : 'en-US', { month: 'short', timeZone: 'UTC' }).replace('.', '');
 const dark = (icon?: string) => !!icon && ['express', 'github', 'symfony', 'threejs', 'wordpress', 'amazonwebservices'].includes(icon);
 const title = `${p.name} · ${p.tagline[lang]} · Laura Salazar`;
-const dir = `~/laura/proyectos/${p.slug}`;
+const dir = es ? `~/laura/proyectos/${p.slug}` : `~/laura/projects/${p.slug}`;
 ---
 
 <Desk lang={lang} title={title} description={p.lede[lang]} alt={alt} base={home} page="case">
@@ -84,7 +84,7 @@ const dir = `~/laura/proyectos/${p.slug}`;
 
   <section class="sec sec--right" id="video" data-sec="project" data-color={p.color}>
     <div class="col">
-      <Window title={es ? 'Video' : 'Video'} path={`${dir}/${demo ? 'demo.mp4' : 'portada.webp'}`}>
+      <Window title={es ? 'Video' : 'Video'} path={`${dir}/${demo ? 'demo.mp4' : es ? 'portada.webp' : 'cover.webp'}`}>
         <div class="case-video">
           <div class="case-video__media" data-spot data-say={place?.say[lang]} data-say-short={place?.short[0][lang]} data-spot-side="right">
             {
@@ -155,7 +155,7 @@ const dir = `~/laura/proyectos/${p.slug}`;
     p.steps.length > 0 && (
       <section class="sec" id="pantallas" data-sec="project" data-color={p.color}>
         <div class="col">
-          <Window title={es ? 'Pantalla por pantalla' : 'Screen by screen'} path={`${dir}/pantallas`}>
+          <Window title={es ? 'Pantalla por pantalla' : 'Screen by screen'} path={`${dir}/${es ? 'pantallas' : 'screens'}`}>
             <ol class="screens">
               {p.steps.map((st, i) => (
                 <li class="screen">
@@ -180,7 +180,7 @@ const dir = `~/laura/proyectos/${p.slug}`;
 
   <section class="sec sec--right" id="aporte" data-sec="project" data-color={p.color}>
     <div class="col">
-      <Window title={s.work[lang]} path={`${dir}/aporte.md`}>
+      <Window title={s.work[lang]} path={`${dir}/${es ? 'aporte.md' : 'my-part.md'}`}>
         <div class="case-did">
           <div data-spot data-say={place?.sayWork[lang]} data-say-short={place?.short[1][lang]} data-spot-side="left">
             <h2 class="h3">{s.work[lang]}</h2>
@@ -255,7 +255,7 @@ const dir = `~/laura/proyectos/${p.slug}`;
     p.slug === 'sire' && (
       <section class="sec" id="reportes" data-sec="project" data-color={p.color}>
         <div class="col">
-          <Window title={es ? 'Reportes y commits' : 'Reports and commits'} path={`${dir}/reportes`}>
+          <Window title={es ? 'Reportes y commits' : 'Reports and commits'} path={`${dir}/${es ? 'reportes' : 'reports'}`}>
             <div class="case-sire">
               <div>
                 <h2 class="h3">{es ? '24 reportes que construí' : '24 reports I built'}</h2>
@@ -296,7 +296,7 @@ const dir = `~/laura/proyectos/${p.slug}`;
     p.mobile.length > 0 && (
       <section class="sec sec--right" id="celular" data-sec="project" data-color={p.color}>
         <div class="col">
-          <Window title={es ? 'En el celular' : 'On a phone'} path={`${dir}/celular`}>
+          <Window title={es ? 'En el celular' : 'On a phone'} path={`${dir}/${es ? 'celular' : 'phone'}`}>
             <ul class="phones">
               {p.mobile.map((m) => (
                 <li class="phone">
