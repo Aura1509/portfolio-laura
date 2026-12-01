@@ -246,20 +246,20 @@ export const projects: Project[] = [
       { name: 'JavaScript', icon: 'javascript' },
       { name: 'Vite 6', icon: 'vitejs' },
       { name: 'Vitest' },
-      { name: 'Blender y glTF' },
+      { name: 'Blender, glTF y Draco' },
       { name: 'GitHub Actions y GitHub Pages', icon: 'github' },
     ],
     numbers: [
-      { value: 20, label: { es: 'retos en el diseño del juego; el H1 ya se juega completo', en: 'challenges in the game design; H1 is fully playable' } },
-      { value: 15, label: { es: 'criterios que revisa el evaluador en las dos partes del H1', en: 'criteria the checker reviews across the two parts of H1' } },
-      { value: 6, label: { es: 'tipos de criterio genéricos, porque los retos son datos en JSON', en: 'generic criterion types, because challenges are JSON data' } },
-      { value: 84, label: { es: 'pruebas automáticas en Vitest', en: 'automated tests in Vitest' } },
-      { value: 6, label: { es: 'decisiones de diseño documentadas', en: 'documented design decisions' } },
-      { value: 8719, label: { es: 'líneas de JavaScript y JSX', en: 'lines of JavaScript and JSX' } },
+      { value: 20, label: { es: 'retos en el diseño del juego; los 5 del edificio HTML ya se juegan', en: 'challenges in the game design; the 5 in the HTML building are playable' } },
+      { value: 64, label: { es: 'criterios que revisa el evaluador en los retos de HTML', en: 'criteria the checker reviews across the HTML challenges' } },
+      { value: 11, label: { es: 'tipos de criterio genéricos, porque los retos son datos en JSON', en: 'generic criterion types, because challenges are JSON data' } },
+      { value: 226, label: { es: 'pruebas automáticas en Vitest', en: 'automated tests in Vitest' } },
+      { value: 8, label: { es: 'decisiones de diseño documentadas', en: 'documented design decisions' } },
+      { value: 14301, label: { es: 'líneas de JavaScript y JSX', en: 'lines of JavaScript and JSX' } },
     ],
     numbersNote: {
-      es: 'Datos del repositorio a noviembre de 2026: data/retos, src/evaluador, tests, docs/decisiones y src.',
-      en: 'Numbers from the repository as of November 2026: data/retos, src/evaluador, tests, docs/decisiones and src.',
+      es: 'Datos de la versión más reciente, a diciembre de 2026: data/retos, el esquema de retos, tests, docs/decisiones y src.',
+      en: 'Numbers from the latest build, as of December 2026: data/retos, the challenge schema, tests, docs/decisiones and src.',
     },
     contributions: [
       {
@@ -279,8 +279,8 @@ export const projects: Project[] = [
       {
         title: { es: 'Reto en el aula', en: 'In-classroom challenge' },
         body: {
-          es: 'La cámara se fija frente al tablero, la cartelera del estudiante se proyecta en vivo y una libreta reúne la teoría, la consigna, un editor con números de línea y las pistas.',
-          en: 'The camera locks onto the board, the student billboard is projected live on it and a notebook holds the theory, the instructions, a code editor with line numbers and the hints.',
+          es: 'La cámara se fija frente al tablero, la cartelera del estudiante se proyecta en vivo y una libreta reúne la teoría, la consigna, un editor con números de línea y las pistas. Un panel muestra qué regiones reconoce un lector de pantalla mientras se escribe.',
+          en: 'The camera locks onto the board, the student billboard is projected live on it and a notebook holds the theory, the instructions, a code editor with line numbers and the hints. A panel shows which regions a screen reader recognizes while you type.',
         },
       },
       {
@@ -291,17 +291,24 @@ export const projects: Project[] = [
         },
       },
       {
+        title: { es: 'Edificio HTML completo', en: 'Full HTML building' },
+        body: {
+          es: 'Cinco retos jugables, del H1 al reto final, que tiene cuatro variantes y se elige al azar. Cada reto entrega una medalla dibujada por código y, con las cinco, se gana la llave que abre el edificio CSS.',
+          en: 'Five playable challenges, from H1 to the final one, which has four variants picked at random. Each challenge awards a medal drawn in code, and all five earn the key that opens the CSS building.',
+        },
+      },
+      {
         title: { es: 'Personajes y ambiente', en: 'Characters and setting' },
         body: {
-          es: '11 personajes low-poly con animaciones de captura de movimiento adaptadas a su esqueleto y caras dibujadas en el navegador, samanes, guayacanes y gualandayes generados por código y texturas CC0. Mantiene 60 cuadros por segundo con unas 25 personas en un equipo de escritorio.',
-          en: '11 low-poly characters with motion capture animations retargeted to their skeletons and faces drawn in the browser, procedural local trees and CC0 textures. It holds 60 frames per second with about 25 people on a desktop computer.',
+          es: 'Diez avatares propios generados con un script de Blender: el jugador elige entre seis y las 26 personas del campus usan ocho con otra ropa y otro pelo. Caminan, se sientan, conversan y parpadean, y seis estudiantes piden ayuda con ejercicios cortos. El campus tiene árboles locales generados por código y un ciclo de día y noche.',
+          en: 'Ten avatars of my own, generated with a Blender script: players choose from six, and the 26 people on campus use eight of them with different clothes and hair. They walk, sit, talk and blink, and six students ask for help with short exercises. The campus has procedural local trees and a day and night cycle.',
         },
       },
       {
         title: { es: 'Accesibilidad y pruebas', en: 'Accessibility and tests' },
         body: {
-          es: 'Se juega con el teclado, con foco controlado, anuncios para lectores de pantalla y un botón para pausar las animaciones. 84 pruebas en Vitest corren en integración continua antes de publicar en GitHub Pages.',
-          en: 'It is played with the keyboard, with managed focus, screen reader announcements and a button to pause animations. 84 Vitest tests run in CI before every GitHub Pages deploy.',
+          es: 'Se juega con el teclado, con foco controlado, anuncios para lectores de pantalla y un botón para pausar las animaciones. En el campus hay personas con discapacidad que cuentan qué necesitan de una página accesible. 226 pruebas en Vitest corren en integración continua antes de publicar en GitHub Pages.',
+          en: 'It is played with the keyboard, with managed focus, screen reader announcements and a button to pause animations. People with disabilities on campus explain what they need from an accessible page. 226 Vitest tests run in CI before every GitHub Pages deploy.',
         },
       },
     ],
@@ -333,29 +340,37 @@ export const projects: Project[] = [
         en: 'I moved the interface to React and the scene to React Three Fiber, but the challenge bank, the sandbox, the checker, the feedback and the progress modules stay framework-free JavaScript and are tested on their own.',
       },
       {
+        es: 'Cada reto entrega una medalla y cada edificio una llave que abre el siguiente, como lo pide el documento de grado. Las medallas y las llaves salen de los retos superados, así que el guardado no tuvo que cambiar.',
+        en: 'Each challenge awards a medal and each building a key that opens the next one, as the thesis document requires. Medals and keys are derived from the passed challenges, so saving did not have to change.',
+      },
+      {
+        es: 'Al cargar, las piezas de cada avatar se unen en una sola malla con el color en los vértices, así cada persona se dibuja en tres llamadas y no en veinte.',
+        en: 'On load, the pieces of each avatar are merged into one mesh with vertex colors, so each person takes three draw calls instead of twenty.',
+      },
+      {
         es: 'Si el juego baja de 24 cuadros por segundo, activa solo los gráficos ligeros y lo anuncia.',
         en: 'If the game drops below 24 frames per second, it switches to light graphics on its own and says so.',
       },
     ],
     steps: [
       {
-        shot: D('serious-game', 'd-campus', { es: 'Avatar frente al arco del campus 3D con el robot asistente saludando', en: 'Avatar in front of the 3D campus arch with the robot guide saying hello' }),
+        shot: D('serious-game', 'd-campus', { es: 'Avatar cruzando el arco de la entrada hacia la cúpula mientras el robot cuenta que hay que construir la cartelera de la Facultad', en: 'Avatar walking through the entrance arch toward the dome while the robot explains the faculty billboard to build' }),
         title: { es: 'Entrada al campus', en: 'Campus entrance' },
         body: {
-          es: 'El juego empieza frente al arco, junto a una zona de estudio con estudiantes. El robot saluda y cuenta qué hay que construir.',
-          en: 'The game starts in front of the arch, next to a study area with students. The robot says hello and explains what to build.',
+          es: 'Después de elegir avatar, el juego empieza antes del arco, junto a una zona de estudio. El robot cuenta la misión: construir la cartelera web de la Facultad, empezando por el edificio HTML.',
+          en: 'After picking an avatar, the game starts before the arch, next to a study area. The robot explains the mission: build the faculty web billboard, starting with the HTML building.',
         },
       },
       {
-        shot: D('serious-game', 'd-plazoleta', { es: 'Avatar corriendo alrededor de la cúpula hacia el edificio HTML mientras el robot da indicaciones', en: 'Avatar running around the dome toward the HTML building while the robot gives directions' }),
+        shot: D('serious-game', 'd-plazoleta', { es: 'Avatar y robot rodeando la cúpula, con estudiantes sentados en las gradas y la cartelera de logros al fondo', en: 'Avatar and robot going around the dome, with students sitting on the steps and the achievements board behind' }),
         title: { es: 'Camino al edificio HTML', en: 'On the way to the HTML building' },
         body: {
-          es: 'Alrededor de la cúpula de la plazoleta, el robot indica el camino. Cada edificio le aporta algo a la cartelera: estructura, estilo, comportamiento y revisión del código de la IA.',
-          en: 'Around the plaza dome, the robot shows the way. Each building adds something to the billboard: structure, style, behavior and the review of AI code.',
+          es: 'Alrededor de la cúpula hay estudiantes con los que se puede hablar. Cada edificio le aporta algo a la cartelera: estructura, estilo, comportamiento y revisión del código de la IA, y la cartelera de logros de la cúpula muestra el avance.',
+          en: 'Around the dome there are students you can talk to. Each building adds something to the billboard: structure, style, behavior and the review of AI code, and the achievements board under the dome shows the progress.',
         },
       },
       {
-        shot: D('serious-game', 'd-aula', { es: 'Aula con la columna de luz amarilla, el robot y el aviso para empezar el reto H1', en: 'Classroom with the yellow light column, the robot and the prompt to start challenge H1' }),
+        shot: D('serious-game', 'd-aula', { es: 'Aula 1 con la columna de luz amarilla, el robot presentando el edificio HTML y el aviso para empezar el reto H1', en: 'Classroom 1 with the yellow light column, the robot introducing the HTML building and the prompt to start challenge H1' }),
         title: { es: 'Aula 1 del edificio HTML', en: 'Classroom 1 in the HTML building' },
         body: {
           es: 'La columna de luz amarilla marca el destino. Con R el robot da un consejo y con Enter empieza el reto H1.',
@@ -363,34 +378,34 @@ export const projects: Project[] = [
         },
       },
       {
-        shot: D('serious-game', 'd-reto', { es: 'Panel del reto H1 con teoría y editor, la cartelera en el tablero y el robot mostrando un ejemplo', en: 'Challenge H1 panel with theory and editor, the billboard on the board and the robot showing an example' }),
+        shot: D('serious-game', 'd-reto', { es: 'Panel del reto H1 con teoría y editor, la cartelera en el tablero y el panel de lo que reconoce el lector de pantalla', en: 'Challenge H1 panel with theory and editor, the billboard on the board and the panel with what a screen reader recognizes' }),
         title: { es: 'Reto H1: De div a semántica', en: 'Challenge H1: From div to semantics' },
         body: {
-          es: 'La libreta trae la teoría, la consigna y el editor. La cartelera se proyecta en vivo en el tablero y el robot anima un ejemplo antes de empezar.',
-          en: 'The notebook holds the theory, the instructions and the editor. The billboard is projected live on the board and the robot animates an example first.',
+          es: 'La libreta trae la teoría, la consigna y el editor. La cartelera se proyecta en vivo en el tablero, que marca cada contenedor con su etiqueta, y un panel cuenta cuántas regiones reconoce un lector de pantalla.',
+          en: 'The notebook holds the theory, the instructions and the editor. The billboard is projected live on the board, which tags each container, and a panel counts how many regions a screen reader recognizes.',
         },
       },
       {
-        shot: D('serious-game', 'd-pista', { es: 'Mensajes de error por región y la primera pista del robot', en: 'Error messages for each region and the first hint from the robot' }),
+        shot: D('serious-game', 'd-pista', { es: 'Mensajes de error por región, la primera pista del robot y el header ya reconocido en el tablero', en: 'Error messages for each region, the first hint from the robot and the header already recognized on the board' }),
         title: { es: 'Retroalimentación y pistas', en: 'Feedback and hints' },
         body: {
-          es: 'Al ejecutar, cada región que falta recibe su propio mensaje. Las pistas van de la más general a la respuesta exacta y se desbloquea una por intento.',
-          en: 'On each run, every missing region gets its own message. Hints go from general to the exact answer, and one more unlocks after each attempt.',
+          es: 'Al ejecutar, cada región que falta recibe su propio mensaje. Hay tres pistas por parte, de la más general a la respuesta exacta, y se desbloquea una por intento.',
+          en: 'On each run, every missing region gets its own message. There are three hints per part, from general to the exact answer, and one more unlocks after each attempt.',
         },
       },
       {
-        shot: D('serious-game', 'd-superado', { es: 'Las dos partes del reto H1 superadas y el robot celebrando', en: 'Both parts of challenge H1 passed and the robot celebrating' }),
-        title: { es: 'Reto superado', en: 'Challenge passed' },
+        shot: D('serious-game', 'd-superado', { es: 'Pantalla de la Medalla Semántica al superar el reto H1, con el robot explicando las medallas del edificio HTML', en: 'Semantic Medal screen after passing challenge H1, with the robot explaining the HTML building medals' }),
+        title: { es: 'Medalla del reto', en: 'Challenge medal' },
         body: {
-          es: 'Al superar las dos partes, el robot celebra con destellos y el progreso queda guardado en el navegador, sin cuentas ni servidor.',
-          en: 'Once both parts pass, the robot celebrates with sparkles and progress is saved in the browser, with no accounts or server.',
+          es: 'Al superar las dos partes llega la Medalla Semántica y el robot explica la dinámica: con las cinco medallas del edificio HTML se gana la llave que abre el edificio CSS. El progreso queda en el navegador, sin cuentas ni servidor.',
+          en: 'Passing both parts awards the Semantic Medal, and the robot explains how it works: the five HTML building medals earn the key that opens the CSS building. Progress stays in the browser, with no accounts or server.',
         },
       },
     ],
     mobile: [],
     note: {
-      es: 'Capturas y video del prototipo publicado en GitHub Pages. Algunos personajes del campus llevan el nombre de profesores reales; esos letreros se ocultaron en la grabación.',
-      en: 'Screens and video come from the prototype published on GitHub Pages. Some campus characters carry the names of real professors; those name tags were hidden in the recording.',
+      es: 'Capturas y video de la versión más reciente del juego. Algunos personajes del campus llevan el nombre de profesores reales; esos letreros se ocultaron en la grabación.',
+      en: 'Screens and video come from the latest build of the game. Some campus characters carry the names of real professors; those name tags were hidden in the recording.',
     },
   },
   {

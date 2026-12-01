@@ -53,21 +53,19 @@ export const demos: Record<string, Demo> = {
   ]),
   'serious-game': {
     src: '/media/serious-game/video.mp4',
-    webm: '/media/serious-game/video.webm',
     poster: '/media/serious-game/poster.webp',
-    w: 1600,
-    h: 1000,
-    total: 40.7,
-    // the video opens on the campus as the game starts (held a moment), with the controls dialog cut out
+    w: 1280,
+    h: 800,
+    total: 35.53,
     chapters: [
-      { t: 0, label: { es: 'Recorre el campus con el robot', en: 'Walks the campus with the robot' } },
-      { t: 10.33, label: { es: 'Entra al aula del reto H1', en: 'Enters the H1 classroom' } },
-      { t: 17.93, label: { es: 'Corrige el código y pide una pista', en: 'Fixes the code and asks for a hint' } },
-      { t: 29.53, label: { es: 'Supera las dos partes del reto', en: 'Passes both parts of the challenge' } },
+      { t: 0, label: { es: 'Entra al juego y elige avatar', en: 'Starts the game and picks an avatar' } },
+      { t: 6.95, label: { es: 'Recorre el campus con el robot', en: 'Walks the campus with the robot' } },
+      { t: 16.84, label: { es: 'Corrige el código y pide una pista', en: 'Fixes the code and asks for a hint' } },
+      { t: 29.69, label: { es: 'Supera la parte 2 y gana la medalla', en: 'Passes part 2 and earns the medal' } },
     ],
     note: {
-      es: 'grabación del prototipo publicado, con el recorrido y la escritura acelerados',
-      en: 'recorded on the published prototype, with the walk and the typing sped up',
+      es: 'grabación de la versión más reciente, con el recorrido y la escritura acelerados',
+      en: 'recorded on the latest build, with the walk and the typing sped up',
     },
   },
   'programa-salud': v('programa-salud', 20.57, [

@@ -38,6 +38,14 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
   let lastPlayed: HTMLVideoElement | null = null;
   let onScreen = false;
   const userPaused = new WeakSet<HTMLVideoElement>();
+  // the ring's screens and the project shots wait until the visitor heads for the projects
+  let near = false;
+  const reveal = (root: ParentNode) =>
+    root.querySelectorAll<HTMLElement>('[data-lazy]').forEach((el) => {
+      if (el instanceof HTMLVideoElement) el.poster = el.dataset.lazy!;
+      else if (el instanceof HTMLImageElement) el.src = el.dataset.lazy!;
+      el.removeAttribute('data-lazy');
+    });
 
   // ---------- geometry ----------
 
@@ -100,6 +108,7 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
       if (on) p.removeAttribute('aria-hidden');
       else p.setAttribute('aria-hidden', 'true');
     });
+    if (near) reveal(panels[k]);
     goButtons.forEach((b) => {
       if (b.closest('.ring-face')) return;
       b.setAttribute('aria-current', String(Number(b.dataset.go) === k));
@@ -343,6 +352,19 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
   io.observe(stage);
   const ro = new ResizeObserver(() => layout());
   ro.observe(stage);
+  const approach = () => {
+    if (near) return;
+    near = true;
+    reveal(stage);
+    if (active >= 0) reveal(panels[active]);
+    removeEventListener('scroll', approach);
+    nearIo.disconnect();
+  };
+  const nearIo = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) approach();
+  });
+  nearIo.observe(section);
+  addEventListener('scroll', approach, { passive: true });
 
   layout();
   setActive(0);
@@ -357,6 +379,8 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
     destroy() {
       io.disconnect();
       ro.disconnect();
+      nearIo.disconnect();
+      removeEventListener('scroll', approach);
       stopVideo();
     },
   };

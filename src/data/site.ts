@@ -6,6 +6,7 @@ export const person = {
   email: 'lauraisabelsalazarbueno@gmail.com',
   github: 'https://github.com/Aura1509',
   githubHandle: 'Aura1509',
+  linkedin: 'https://www.linkedin.com/in/laura-salazar-b02870275/',
   cv: '/files/Laura-Salazar-CV.pdf',
 };
 

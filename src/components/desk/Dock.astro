@@ -25,6 +25,8 @@ const icons: Record<string, string> = {
     '<rect width="40" height="40" rx="9" fill="#ff7a59"/><path d="M12 8h12l6 6v18H12z" fill="#fff"/><path d="M24 8v6h6" fill="#ffd9cd"/><text x="21" y="28" text-anchor="middle" font-size="7.5" font-weight="700" fill="#c8402f" font-family="ui-sans-serif, system-ui">PDF</text>',
   github:
     '<rect width="40" height="40" rx="9" fill="#eef0f4"/><svg x="8" y="8" width="24" height="24" viewBox="0 0 24 24"><path fill="#0d1117" d="M12 2.2a9.8 9.8 0 0 0-3.1 19.1c.5.1.7-.2.7-.5v-1.8c-2.7.6-3.3-1.2-3.3-1.2-.4-1.1-1.1-1.4-1.1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 2.9.8.1-.6.4-1.1.6-1.3-2.2-.3-4.5-1.1-4.5-4.9 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.7 1a9.4 9.4 0 0 1 4.9 0c1.9-1.3 2.7-1 2.7-1 .5 1.4.2 2.4.1 2.7.6.7 1 1.6 1 2.7 0 3.8-2.3 4.6-4.5 4.9.4.3.7.9.7 1.9v2.8c0 .3.2.6.7.5A9.8 9.8 0 0 0 12 2.2Z"/></svg>',
+  linkedin:
+    '<rect width="40" height="40" rx="9" fill="#0a66c2"/><svg x="9" y="9" width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9.75h4v11H3zM9.5 9.75h3.8v1.5h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1v5.45h-4v-4.83c0-1.15-.02-2.63-1.6-2.63-1.6 0-1.85 1.25-1.85 2.55v4.91H9.5z"/></svg>',
 };
 const apps = [
   { id: 'proyectos', label: m.projects[lang], icon: 'folder' },
@@ -64,6 +66,12 @@ const apps = [
       <a class="dock__item" href={person.github} rel="me" aria-label="GitHub">
         <svg viewBox="0 0 40 40" aria-hidden="true" set:html={icons.github} />
         <span class="dock__tip" aria-hidden="true">GitHub</span>
+      </a>
+    </li>
+    <li class="dock__extra">
+      <a class="dock__item" href={person.linkedin} rel="me" aria-label="LinkedIn">
+        <svg viewBox="0 0 40 40" aria-hidden="true" set:html={icons.linkedin} />
+        <span class="dock__tip" aria-hidden="true">LinkedIn</span>
       </a>
     </li>
   </ul>

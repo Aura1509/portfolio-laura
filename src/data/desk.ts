@@ -266,8 +266,7 @@ export const copy = {
     copied: { es: 'Correo copiado', en: 'Email copied' } as L,
     cv: { es: 'Descargar hoja de vida', en: 'Download my CV' } as L,
     github: { es: 'Ver mi GitHub', en: 'See my GitHub' } as L,
-    foot: { es: 'Laura Salazar · Cali, Colombia. Hecho con Astro, GSAP y WebGL.', en: 'Laura Salazar · Cali, Colombia. Built with Astro, GSAP and WebGL.' } as L,
-    top: { es: 'Volver al inicio', en: 'Back to the top' } as L,
+    linkedin: { es: 'Ver mi LinkedIn', en: 'See my LinkedIn' } as L,
   },
 };
 

@@ -217,19 +217,30 @@ gsap.ticker.add(() => {
 const dock = document.querySelector<HTMLElement>('[data-dock]');
 const small = matchMedia('(max-width: 1023px)');
 let dockY = scrollY;
-addEventListener(
-  'scroll',
-  () => {
-    if (!dock) return;
-    const y = scrollY;
-    const atEnd = y + innerHeight >= document.documentElement.scrollHeight - 80;
-    if (!small.matches || y < 120 || atEnd) dock.classList.remove('is-away');
-    else if (y > dockY + 6) dock.classList.add('is-away');
-    else if (y < dockY - 6) dock.classList.remove('is-away');
-    dockY = y;
-  },
-  { passive: true }
-);
+let ctaInView = false;
+const placeDock = () => {
+  if (!dock) return;
+  const y = scrollY;
+  const atEnd = y + innerHeight >= document.documentElement.scrollHeight - 80;
+  if (!small.matches) dock.classList.remove('is-away');
+  else if (ctaInView) dock.classList.add('is-away');
+  else if (y < 120 || atEnd) dock.classList.remove('is-away');
+  else if (y > dockY + 6) dock.classList.add('is-away');
+  else if (y < dockY - 6) dock.classList.remove('is-away');
+  dockY = y;
+};
+// on phones the dock waits until the welcome buttons are out of sight, so it never covers them
+const cta = document.querySelector('.welcome__actions');
+if (cta) {
+  new IntersectionObserver(
+    ([e]) => {
+      ctaInView = e.isIntersecting;
+      placeDock();
+    },
+    { rootMargin: '0px 0px -8px 0px' }
+  ).observe(cta);
+}
+addEventListener('scroll', placeDock, { passive: true });
 dock?.addEventListener('focusin', () => dock.classList.remove('is-away'));
 
 // ---------- the clock: Cali time in the menu bar ----------

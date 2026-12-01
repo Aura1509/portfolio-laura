@@ -91,7 +91,7 @@ const TOP = 6;
                                   playsinline
                                   loop
                                   preload="none"
-                                  poster={f.still}
+                                  data-lazy={f.still}
                                   width={f.demo.w}
                                   height={f.demo.h}
                                   data-src={f.demo.src}
@@ -117,7 +117,7 @@ const TOP = 6;
                                 </div>
                               </>
                             ) : (
-                              f.still && <img src={f.still} alt="" width="2000" height="1250" loading="lazy" decoding="async" draggable="false" />
+                              f.still && <img data-lazy={f.still} alt="" width="2000" height="1250" decoding="async" draggable="false" />
                             )}
                           </div>
                         </div>
@@ -186,7 +186,7 @@ const TOP = 6;
                             {shots.map((sh, i) => (
                               <li>
                                 <button type="button" data-zoom={sh.src} data-zoom-alt={sh.alt[lang]} data-zoom-group={`shots-${p.slug}`} aria-label={`${c.open[lang]} ${i + 1}: ${sh.alt[lang]}`}>
-                                  <img src={sh.src} width={sh.w} height={sh.h} alt="" loading="lazy" decoding="async" />
+                                  <img data-lazy={sh.src} width={sh.w} height={sh.h} alt="" decoding="async" />
                                 </button>
                               </li>
                             ))}

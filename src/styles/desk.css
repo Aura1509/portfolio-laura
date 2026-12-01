@@ -1710,19 +1710,6 @@ html.lr-hover body {
   gap: 10px;
   margin-top: 22px;
 }
-.foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px 20px;
-  margin-top: 26px;
-  padding: 0 6px;
-  font-size: 13px;
-  color: var(--ink-3);
-}
-.foot a {
-  color: var(--ink-2);
-}
 .sec--contact {
   padding-bottom: calc(var(--dock-zone) + 48px);
 }
