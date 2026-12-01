@@ -24,7 +24,7 @@ Necesita Node 22.12 o superior.
 - `src/scripts/desk/aurora.ts`: la aurora del fondo, un shader de WebGL a media resolución. Sus colores siguen la sección y, en proyectos, el color del proyecto al frente.
 - `src/scripts/desk/trail.ts`: el hilo de luz que se dibuja con el scroll, con el resto del camino punteado adelante. Baja por la columna izquierda o la derecha según la sección (`tp--lane` o `tp--lane-r`, y `sec--right` corre la ventana) y cruza de un lado al otro por detrás de las ventanas. Le entrega la punta a Laura.
 - `src/scripts/desk/main.ts`: scroll suave, el menú y el dock según la sección, el reloj con la hora de Cali, los videos de las páginas de proyecto, el visor de capturas y el botón de copiar correo.
-- `src/scripts/toon/` y `src/components/avatar/`: Laura animada. La grande de la bienvenida saluda y mueve la cabeza hacia el mouse; la chibi (con las proporciones del mini de Kevin) camina por el hilo, señala lo marcado con `data-spot` y dice el texto de `data-say`. Si le pasas el mouse sonríe y saluda; si le das clic te dice algo. Las capas salen de `../avatar/tools/build_laura.py` y `build_chibi.py`.
+- `src/scripts/toon/` y `src/components/avatar/`: Laura animada. La grande de la bienvenida saluda y mueve la cabeza hacia el mouse; la chibi (con las proporciones del mini de Kevin) camina por el hilo, señala lo marcado con `data-spot` y dice el texto de `data-say`. Si le pasas el mouse sonríe y da un saltito; si le das clic te dice algo. Las capas salen de `../avatar/tools/build_laura.py` y `build_chibi.py`.
 - `src/styles/desk.css`: colores, tipografía (Geist y Geist Mono) y todos los componentes.
 
 ## Dónde se editan los textos

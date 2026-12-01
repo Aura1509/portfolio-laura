@@ -763,16 +763,16 @@ html.lr-hover body {
 /* the window and Laura share the space right of the lane, centred in it, with air between them */
 .welcome__col {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  column-gap: clamp(28px, 5vw, 110px);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  column-gap: clamp(24px, 3vw, 64px);
   align-items: end;
-  width: min(1440px, 100% - var(--lane) - var(--gutter) * 2);
-  margin-left: max(calc(var(--gutter) + var(--lane)), calc((100% + var(--lane) - 1440px) / 2));
+  width: min(1560px, 100% - var(--lane) - var(--gutter) * 2);
+  margin-left: max(calc(var(--gutter) + var(--lane)), calc((100% + var(--lane) - 1560px) / 2));
 }
 .win--welcome {
   align-self: center;
   width: 100%;
-  max-width: 720px;
+  max-width: 820px;
 }
 .welcome__text {
   padding: clamp(28px, 4vw, 54px) clamp(24px, 4vw, 56px) clamp(30px, 4vw, 50px);
@@ -806,7 +806,7 @@ html.lr-hover body {
 }
 .welcome__pitch {
   margin-top: 12px;
-  max-width: 54ch;
+  max-width: 62ch;
   font-size: 16.5px;
   line-height: 1.62;
   color: var(--ink-2);

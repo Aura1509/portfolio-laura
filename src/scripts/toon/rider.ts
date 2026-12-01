@@ -13,8 +13,8 @@ import { handoff } from './handoff';
   so a fast scroll never leaves her behind), stepping while the page moves, looking at the
   pointer when it stops. When a [data-spot] spans the middle of the screen she points at it
   with the arm toward the page and says its data-say in a bubble above her head, wrapped to
-  the lane's width. Hovering her makes her smile (both eyes) and wave; a click also gets a
-  short line from her.
+  the lane's width. Hovering her makes her smile (both eyes) and hop; a click also gets a
+  short line from her. She never raises the hanging arm to wave: on the chibi it folds oddly.
 
   Below 1024 px there is no lane: for the spot on screen she looks for a free place beside it
   (measured from the real text lines, buttons and media on screen), walks in from the right
@@ -240,7 +240,6 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
         chatUntil = clock + 3.4;
         typed = 0;
         mini.happy();
-        waveUntil = clock + 1.4;
       };
       addEventListener('click', onTap);
       cleanup.push(() => removeEventListener('click', onTap));
@@ -469,7 +468,6 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
           if (p > 0.95 && !wasSmall) {
             wasSmall = true;
             mini.happy();
-            waveUntil = clock + 1.6;
           }
           if (p < 0.3) wasSmall = false;
 
@@ -482,7 +480,6 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
           if (over && clock - hoverAt > 1.8 && op > 0.9) {
             hoverAt = clock;
             mini.happy();
-            waveUntil = Math.max(waveUntil, clock + 1.1);
           }
           const moving = Math.abs(velocity) > 60 && p2 > 0.4;
           const glide = Math.hypot(vx, inLane ? cxS.v : 0, vy) * (p2 > 0.4 ? 1 : 0);
@@ -613,8 +610,8 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
           if (arrived && place && arrivedFor !== place) {
             arrivedFor = place;
             arrivedAt = clock;
-            if (place.x > vw * 0.5) waveUntil = clock + 1.1; // a hello, her raised hand going off the edge
-            else mini.happy();
+            // a hello: a smile and a hop (the chibi's raised arm would fold oddly beside her big head)
+            mini.happy();
           }
           inp.wave = clock < waveUntil ? 1 : 0;
           if (place) {

@@ -70,7 +70,7 @@ Laura chose this direction (idea 6 of the second round) over the valley landscap
 
 ## Sections
 
-- Bienvenida: the window at left with "Hola, soy", her name on two lines, the role in mint, the pitch, the facts line in mono and two buttons; her animated toon stands on the desktop at right; three desktop icons (CV, Proyectos, GitHub) in the left column. On phones the toon stands above the window.
+- Bienvenida: the window (up to 820 px, sharing a centred column of up to 1560 px with the toon, 1.25 to 0.75) at left with "Hola, soy", her name on two lines, the role in mint, the pitch, the facts line in mono and two buttons; her animated toon stands on the desktop at right; three desktop icons (CV, Proyectos, GitHub) in the left column. On phones the toon stands above the window.
 - Proyectos: a sidebar (heading, lede, the five projects with numbered badges) and the main area. The ring holds ten screens, two per project, alternating so the neighbours of the front one are always other projects; each screen is a small window with the project's name and dot. Under it, arrows and numbers float over the stage. Under that, the details of the project in front: number, client and period in mono, name, tagline in the project's color, summary, role and team, up to six stack chips plus a "+N" chip, three screenshots that open large, the media note and the links (the full case, and "Probar el juego" for the serious game).
 - Experiencia: intro at left; at right a timeline of jobs and studies with year, a "Hoy" or "Estudio" tag, role and period, and bullets.
 - Herramientas: tools in two groups with their Devicon logo and the projects where each one was used; the AWS learning note in a dashed amber box. Black logos are inverted with a hue rotation so their colors survive.
@@ -89,7 +89,7 @@ Laura chose this direction (idea 6 of the second round) over the valley landscap
 - The big toon of the welcome window melts into the chibi as the page scrolls (`src/scripts/toon/hero.ts`, `handoff.ts`).
 - The chibi has Kevin's mini proportions: the head about half her height, a short body.
 - From 1024 px she walks the thread in a lane (`--lane`, 170 to 250 px): the left one, or the right one in the sections marked `sec--right`, whose window moves left to make room. Where the thread crosses over she follows it behind the windows (the thread and she sit under them), and in a lane she points with the arm toward the page at the `[data-spot]` crossing the middle of the screen, saying its `data-say` in a bubble above her head. Below 1024 px she walks in from the right edge wherever there is free room, in front of the page, and says the short line.
-- Hovering her makes her smile with both eyes closed and wave; a click also gets a short line of her own. She never winks.
+- Hovering her makes her smile with both eyes closed and hop; a click also gets a short line of her own. She never winks, and she never raises her hanging arm to wave (on the chibi it folds oddly beside the big head).
 - The bubble: white, 16 px corners, Geist 500 at 14 px, a small square tail, a soft shadow; it types its text in.
 - The thread: a 2.4 px mint-white line with a 9 px mint glow under it (a second path, no filter), the route ahead dotted, the tip a small ringed dot. It runs down one lane, then crosses to the other behind the windows (from 16% above one section's end to 16% into the next) in one soft S that leaves and joins each lane tangent to it, so no join shows a corner, and its bends never swing more than 36 px past their anchors.
 
