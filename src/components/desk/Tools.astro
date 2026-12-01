@@ -8,39 +8,56 @@ import type { Lang } from '../../i18n/ui';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
+/*
+  Herramientas: a compact toolbox. Each tool is a small icon tile with colored dots for the
+  projects where it was used; the chips on top light up the tools of one project and dim
+  the rest, so the link between tools and projects shows without long lists.
+*/
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const k = copy.pack;
+const es = lang === 'es';
 
-// where each tool shows up in the projects, from the projects' own stack lists
-const shown = routeOrder.map((slug) => projects.find((p) => p.slug === slug)).filter((p) => !!p);
+const shown = routeOrder.map((slug) => projects.find((p) => p.slug === slug)!).filter(Boolean);
+const short: Record<string, string> = { 'serious-game': 'Serious game', biocontrol: 'BioControl' };
 // a whole-word match, so "Java" never counts "JavaScript" and "React" still finds "React 19"
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const word = (name: string) => new RegExp(`(^|[^a-z0-9])${esc(name.toLowerCase())}($|[^a-z0-9])`);
 const usedIn = (name: string, icon: string) =>
-  shown
-    .filter((p) => {
-      const names = [...p!.stack.map((t) => t.name), ...(showcase[p!.slug]?.groups.flatMap((g) => g.items.map((t) => t.name)) ?? [])];
-      const icons = [...p!.stack.map((t) => t.icon), ...(showcase[p!.slug]?.groups.flatMap((g) => g.items.map((t) => t.icon)) ?? [])];
-      return icons.includes(icon) || names.some((n) => word(name).test(n.toLowerCase()));
-    })
-    .map((p) => p!.name);
+  shown.filter((p) => {
+    const names = [...p.stack.map((t) => t.name), ...(showcase[p.slug]?.groups.flatMap((g) => g.items.map((t) => t.name)) ?? [])];
+    const icons = [...p.stack.map((t) => t.icon), ...(showcase[p.slug]?.groups.flatMap((g) => g.items.map((t) => t.icon)) ?? [])];
+    return icons.includes(icon) || names.some((n) => word(name).test(n.toLowerCase()));
+  });
 // a tool without a Devicon logo gets a lettered tile instead of a broken image
-const dark = (icon?: string) => !!icon && ['express', 'github', 'symfony', 'threejs', 'wordpress', 'amazonwebservices'].includes(icon);
 const hasIcon = (icon: string) => existsSync(join(process.cwd(), 'public', 'icons', `${icon}.svg`));
-const usedLabel = { es: 'Usada en', en: 'Used in' };
-const offLabel = { es: 'En mi día a día', en: 'In my daily work' };
+const dark = (icon?: string) => !!icon && ['express', 'github', 'symfony', 'threejs', 'wordpress', 'amazonwebservices'].includes(icon);
+const usedLabel = es ? 'Usada en' : 'Used in';
+const offLabel = es ? 'En mi día a día' : 'In my daily work';
 ---
 
 <section class="sec sec--pack" id="herramientas" data-sec="pack">
   <div class="col">
     <Window title={copy.windows.pack[lang]} path="~/laura/herramientas" class="win--pack">
-      <div class="pack">
-        <div class="pack__intro">
-          <h2 class="h2">{k.heading[lang]}</h2>
-          <p class="lede">{lang === 'es' ? 'Las herramientas que uso en el trabajo y en mis proyectos. Debajo de cada una, en qué proyecto la usé.' : 'The tools I use at work and in my projects. Under each one, the project where I used it.'}</p>
+      <div class="pack" data-toolbox>
+        <div class="pack__head">
+          <div>
+            <h2 class="h2">{k.heading[lang]}</h2>
+            <p class="pack__lede">{es ? 'Toca un proyecto para ver con qué lo hice.' : 'Pick a project to see what I built it with.'}</p>
+          </div>
+          <div class="pack__filter" role="group" aria-label={es ? 'Herramientas por proyecto' : 'Tools by project'}>
+            <button type="button" data-filter="" aria-pressed="true">{es ? 'Todas' : 'All'}</button>
+            {
+              shown.map((p) => (
+                <button type="button" data-filter={p.slug} aria-pressed="false" style={`--c:${p.color}`}>
+                  <i aria-hidden="true" />
+                  {short[p.slug] ?? p.name}
+                </button>
+              ))
+            }
+          </div>
         </div>
         <div class="pack__groups" data-spot data-say={k.say[lang]} data-say-short={k.sayShort[lang]} data-spot-side="left">
           {
@@ -51,14 +68,17 @@ const offLabel = { es: 'En mi día a día', en: 'In my daily work' };
                   {g.items.map(([name, icon]) => {
                     const used = usedIn(name, icon);
                     return (
-                      <li class="tool">
-                        {hasIcon(icon) ? (
-                          <img src={`/icons/${icon}.svg`} alt="" width="26" height="26" loading="lazy" class:list={[{ inv: dark(icon) }]} />
-                        ) : (
-                          <span class="tool__tile" aria-hidden="true">{name.slice(0, 1)}</span>
-                        )}
+                      <li class="tool" data-projects={used.map((p) => p.slug).join(' ')}>
+                        <span class="tool__icon" aria-hidden="true">
+                          {hasIcon(icon) ? <img src={`/icons/${icon}.svg`} alt="" width="30" height="30" loading="lazy" class:list={[{ inv: dark(icon) }]} /> : <span class="tool__tile">{name.slice(0, 1)}</span>}
+                        </span>
                         <b>{name}</b>
-                        {used.length > 0 ? <span>{`${usedLabel[lang]}: ${used.join(', ')}`}</span> : <span class="is-off">{offLabel[lang]}</span>}
+                        <span class="tool__dots" aria-hidden="true">
+                          {used.map((p) => (
+                            <i style={`--c:${p.color}`} />
+                          ))}
+                        </span>
+                        <span class="sr-only">{used.length > 0 ? `${usedLabel}: ${used.map((p) => p.name).join(', ')}` : offLabel}</span>
                       </li>
                     );
                   })}
@@ -66,12 +86,15 @@ const offLabel = { es: 'En mi día a día', en: 'In my daily work' };
               </div>
             ))
           }
+        </div>
+        <div class="pack__foot">
+          <p class="pack__key">
+            <span class="tool__dots" aria-hidden="true"><i style="--c:#5effc8"></i></span>
+            {es ? 'Cada punto es un proyecto donde la usé.' : 'Each dot is a project where I used it.'}
+          </p>
           <p class="pack__learning">
-            <img src="/icons/amazonwebservices.svg" alt="" width="28" height="28" loading="lazy" class="inv" />
-            <span>
-              <b>{k.learning[lang]}: {k.learningBody[lang]}</b>
-              <small>{stack.learning.stamp[lang]}</small>
-            </span>
+            <img src="/icons/amazonwebservices.svg" alt="" width="26" height="26" loading="lazy" class="inv" />
+            <span><b>{k.learning[lang]}:</b> {k.learningBody[lang]}</span>
           </p>
         </div>
       </div>

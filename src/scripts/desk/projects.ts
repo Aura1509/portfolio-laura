@@ -53,7 +53,8 @@ export function mountProjects(
     // the face fills about two thirds of the stage height, at the screens' own shape plus its title bar
     let fh = Math.round(h * 0.7);
     let fw = Math.round((fh - 24) * 1.6);
-    const maxW = Math.min(w * 0.56, 560);
+    // phones give the front face more of the width; the neighbours still peek in at the sides
+    const maxW = Math.min(w * (w < 600 ? 0.7 : 0.56), 560);
     if (fw > maxW) {
       fw = Math.round(maxW);
       fh = Math.round(fw / 1.6 + 24);

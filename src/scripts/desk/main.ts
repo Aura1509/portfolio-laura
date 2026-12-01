@@ -214,6 +214,26 @@ gsap.ticker.add(() => {
   aurora?.setShift((-y / max) * 0.1);
 });
 
+// ---------- on small screens the dock steps aside while reading down and returns going up ----------
+
+const dock = document.querySelector<HTMLElement>('[data-dock]');
+const small = matchMedia('(max-width: 1023px)');
+let dockY = scrollY;
+addEventListener(
+  'scroll',
+  () => {
+    if (!dock) return;
+    const y = scrollY;
+    const atEnd = y + innerHeight >= document.documentElement.scrollHeight - 80;
+    if (!small.matches || y < 120 || atEnd) dock.classList.remove('is-away');
+    else if (y > dockY + 6) dock.classList.add('is-away');
+    else if (y < dockY - 6) dock.classList.remove('is-away');
+    dockY = y;
+  },
+  { passive: true }
+);
+dock?.addEventListener('focusin', () => dock.classList.remove('is-away'));
+
 // ---------- the clock: Cali time in the menu bar ----------
 
 const clock = document.querySelector<HTMLElement>('[data-clock]');
@@ -320,6 +340,22 @@ dialog?.addEventListener('close', () => lenis?.start());
 dialog?.addEventListener('click', (e) => {
   if (e.target === dialog) dialog.close();
 });
+
+// ---------- the toolbox: a project chip lights up the tools used in it ----------
+
+for (const box of document.querySelectorAll<HTMLElement>('[data-toolbox]')) {
+  const tiles = [...box.querySelectorAll<HTMLElement>('[data-projects]')];
+  const chips = [...box.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      const f = chip.dataset.filter ?? '';
+      for (const c of chips) c.setAttribute('aria-pressed', String(c === chip));
+      box.toggleAttribute('data-filtering', !!f);
+      box.style.setProperty('--fc', chip.style.getPropertyValue('--c') || '#5effc8');
+      for (const t of tiles) t.classList.toggle('is-used', !!f && (t.dataset.projects ?? '').split(' ').includes(f));
+    });
+  }
+}
 
 // ---------- copy the email ----------
 

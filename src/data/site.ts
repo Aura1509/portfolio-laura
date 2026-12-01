@@ -144,7 +144,7 @@ export const stack = {
     en: 'What I use at work and in my projects. My strongest: PHP with Symfony and Laravel, JavaScript and PostgreSQL.',
   } as L,
   groups: [
-    { name: { es: 'Backend', en: 'Backend' }, items: [['PHP', 'php'], ['Symfony', 'symfony'], ['Laravel', 'laravel'], ['Java', 'java'], ['Spring Boot', 'spring'], ['Node.js', 'nodejs'], ['Express', 'express']] },
+    { name: { es: 'Backend', en: 'Backend' }, items: [['PHP', 'php'], ['Symfony', 'symfony'], ['Laravel', 'laravel'], ['Node.js', 'nodejs'], ['Express', 'express']] },
     { name: { es: 'Frontend', en: 'Frontend' }, items: [['JavaScript', 'javascript'], ['TypeScript', 'typescript'], ['React', 'react'], ['Three.js', 'threejs'], ['Vue.js', 'vuejs'], ['HTML', 'html5'], ['CSS', 'css3'], ['Sass', 'sass'], ['Bootstrap', 'bootstrap'], ['Tailwind CSS', 'tailwindcss'], ['jQuery', 'jquery']] },
     { name: { es: 'Bases de datos', en: 'Databases' }, items: [['PostgreSQL', 'postgresql'], ['MySQL', 'mysql']] },
     { name: { es: 'Trabajo diario', en: 'Daily tools' }, items: [['Git', 'git'], ['GitLab', 'gitlab'], ['GitHub', 'github'], ['Docker', 'docker'], ['Webpack', 'webpack'], ['Vite', 'vitejs'], ['Jest', 'jest'], ['Figma', 'figma'], ['WordPress', 'wordpress']] },

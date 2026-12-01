@@ -38,32 +38,32 @@ const apps = [
 <nav class="dock" aria-label={copy.dock.label[lang]} data-dock>
   <ul class="dock__row">
     <li>
-      <a class="dock__item" href={`${base}#inicio`} data-dock-item="inicio">
+      <a class="dock__item" href={`${base}#inicio`} data-dock-item="inicio" aria-label={m.home[lang]}>
         <span class="dock__face" aria-hidden="true"><img src="/media/laura/toon/toon-still.webp" alt="" width="700" height="834" /></span>
-        <span class="dock__tip">{m.home[lang]}</span>
+        <span class="dock__tip" aria-hidden="true">{m.home[lang]}</span>
       </a>
     </li>
     {
       apps.map((a) => (
         <li>
-          <a class="dock__item" href={`${base}#${a.id}`} data-dock-item={a.id}>
+          <a class="dock__item" href={`${base}#${a.id}`} data-dock-item={a.id} aria-label={a.label}>
             <svg viewBox="0 0 40 40" aria-hidden="true" set:html={icons[a.icon]} />
-            <span class="dock__tip">{a.label}</span>
+            <span class="dock__tip" aria-hidden="true">{a.label}</span>
           </a>
         </li>
       ))
     }
     <li class="dock__sep" aria-hidden="true"></li>
     <li>
-      <a class="dock__item" href={person.cv} download>
+      <a class="dock__item" href={person.cv} download aria-label={copy.dock.cv[lang]}>
         <svg viewBox="0 0 40 40" aria-hidden="true" set:html={icons.pdf} />
-        <span class="dock__tip">{copy.dock.cv[lang]}</span>
+        <span class="dock__tip" aria-hidden="true">{copy.dock.cv[lang]}</span>
       </a>
     </li>
     <li class="dock__extra">
-      <a class="dock__item" href={person.github} rel="me">
+      <a class="dock__item" href={person.github} rel="me" aria-label="GitHub">
         <svg viewBox="0 0 40 40" aria-hidden="true" set:html={icons.github} />
-        <span class="dock__tip">GitHub</span>
+        <span class="dock__tip" aria-hidden="true">GitHub</span>
       </a>
     </li>
   </ul>
