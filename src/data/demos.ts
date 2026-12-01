@@ -14,6 +14,7 @@ export interface Demo {
   total: number;
   chapters: Chapter[];
   note?: L;
+  date: string;
 }
 
 const v = (slug: string, total: number, chapters: Chapter[], note?: L): Demo => ({
@@ -24,6 +25,7 @@ const v = (slug: string, total: number, chapters: Chapter[], note?: L): Demo => 
   total,
   chapters,
   note,
+  date: '2026-11-30',
 });
 
 export const demos: Record<string, Demo> = {
@@ -57,6 +59,7 @@ export const demos: Record<string, Demo> = {
     w: 1280,
     h: 800,
     total: 35.53,
+    date: '2026-12-01',
     chapters: [
       { t: 0, label: { es: 'Entra al juego y elige avatar', en: 'Starts the game and picks an avatar' } },
       { t: 6.95, label: { es: 'Recorre el campus con el robot', en: 'Walks the campus with the robot' } },

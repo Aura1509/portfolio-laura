@@ -7,17 +7,21 @@ import Tools from './Tools.astro';
 import About from './About.astro';
 import Contact from './Contact.astro';
 import ZoomViewer from './ZoomViewer.astro';
-import { copy } from '../../data/desk';
+import { copy, routeOrder } from '../../data/desk';
+import { projects } from '../../data/projects';
 import { paths, type Lang } from '../../i18n/ui';
+import { homeSchema } from '../../lib/seo';
 
 interface Props {
   lang: Lang;
 }
 const { lang } = Astro.props;
 const alt = paths.home(lang === 'es' ? 'en' : 'es');
+const site = Astro.site ?? Astro.url;
+const list = routeOrder.flatMap((slug) => projects.filter((p) => p.slug === slug));
 ---
 
-<Desk lang={lang} title={copy.meta.title[lang]} description={copy.meta.description[lang]} alt={alt}>
+<Desk lang={lang} title={copy.meta.title[lang]} description={copy.meta.description[lang]} alt={alt} schema={(page) => homeSchema(site, lang, page, list)}>
   <Welcome lang={lang} />
   <Projects lang={lang} />
   <Experience lang={lang} />

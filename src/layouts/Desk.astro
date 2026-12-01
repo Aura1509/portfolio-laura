@@ -5,6 +5,7 @@ import '../styles/desk.css';
 import MenuBar from '../components/desk/MenuBar.astro';
 import Dock from '../components/desk/Dock.astro';
 import type { Lang } from '../i18n/ui';
+import type { Page } from '../lib/seo';
 
 interface Props {
   lang: Lang;
@@ -14,13 +15,21 @@ interface Props {
   // where the section links point: '' on the home, the home path on a case page
   base?: string;
   page?: 'home' | 'case';
+  schema?: (page: Page) => object;
 }
 
-const { lang, title, description, alt, base = '', page = 'home' } = Astro.props;
-const altLang: Lang = lang === 'es' ? 'en' : 'es';
+const { lang, title, description, alt, base = '', page = 'home', schema } = Astro.props;
 const origin = Astro.site ?? Astro.url;
 const canonical = new URL(Astro.url.pathname, origin).href;
+const other = new URL(alt, origin).href;
+const en = lang === 'en' ? canonical : other;
+const es = lang === 'es' ? canonical : other;
 const ogImage = new URL('/og.jpg', origin).href;
+const ogAlt =
+  lang === 'es'
+    ? 'Laura Salazar, desarrolladora full stack en Cali, Colombia, en la ventana de bienvenida de su portafolio junto a su avatar saludando'
+    : 'Laura Salazar, full stack developer in Cali, Colombia, in the welcome window of her portfolio next to her waving avatar';
+const ld = schema && JSON.stringify(schema({ url: canonical, title, description })).replace(/</g, '\\u003c');
 
 // The direction contract travels in the built HTML so a finish review can audit the page against it.
 const contract = `<!--
@@ -40,20 +49,37 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="author" content="Laura Salazar" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#060b16" />
     <meta name="color-scheme" content="dark" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={page === 'case' ? 'article' : 'profile'} />
+    {
+      page === 'home' && (
+        <>
+          <meta property="profile:first_name" content="Laura" />
+          <meta property="profile:last_name" content="Salazar" />
+        </>
+      )
+    }
+    <meta property="og:site_name" content="Laura Salazar" />
+    <meta property="og:locale" content={lang === 'es' ? 'es_CO' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'es' ? 'en_US' : 'es_CO'} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={en} />
+    <link rel="alternate" hreflang="es" href={es} />
+    <link rel="alternate" hreflang="x-default" href={en} />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" hreflang={altLang} href={alt} />
-    <link rel="alternate" hreflang={lang} href={canonical} />
+    {ld && <script type="application/ld+json" set:html={ld} />}
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>

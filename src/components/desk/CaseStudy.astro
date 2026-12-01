@@ -4,10 +4,11 @@ import Window from './Window.astro';
 import ZoomViewer from './ZoomViewer.astro';
 import { copy, places, routeOrder } from '../../data/desk';
 import { demos } from '../../data/demos';
-import { projects, sireReports, type Project } from '../../data/projects';
+import { live, projects, sireReports, type Project } from '../../data/projects';
 import { sireDaily } from '../../data/sire-activity';
 import { paths, type Lang } from '../../i18n/ui';
 import { fmt, marks } from '../../lib/text';
+import { caseSchema, lead } from '../../lib/seo';
 
 interface Props {
   lang: Lang;
@@ -23,7 +24,6 @@ const at = order.indexOf(p.slug);
 const next = projects.find((x) => x.slug === order[(at + 1) % order.length])!;
 const home = paths.home(lang);
 const alt = paths.project(es ? 'en' : 'es', p.slug);
-const live: Record<string, string> = { 'serious-game': 'https://aura1509.github.io/serious-game-frontend/' };
 const pad = (n: number) => String(n).padStart(2, '0');
 const credits: [string, string | undefined][] = [
   [s.role[lang], p.role[lang]],
@@ -48,7 +48,15 @@ const title = `${p.name} · ${p.tagline[lang]} · Laura Salazar`;
 const dir = es ? `~/laura/proyectos/${p.slug}` : `~/laura/projects/${p.slug}`;
 ---
 
-<Desk lang={lang} title={title} description={p.lede[lang]} alt={alt} base={home} page="case">
+<Desk
+  lang={lang}
+  title={title}
+  description={lead(p.lede[lang])}
+  alt={alt}
+  base={home}
+  page="case"
+  schema={(page) => caseSchema(Astro.site ?? Astro.url, lang, p, page, live[p.slug])}
+>
   <section class="sec case-head" id="inicio" data-sec="project" data-color={p.color} style={`--c:${p.color}`}>
     <div class="col">
       <Window title={p.name} path={dir} class="win--case" rise={false}>

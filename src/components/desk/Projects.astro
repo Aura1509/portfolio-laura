@@ -1,6 +1,6 @@
 ---
 import Window from './Window.astro';
-import { projects } from '../../data/projects';
+import { live, projects } from '../../data/projects';
 import { demos } from '../../data/demos';
 import { copy, places, routeOrder } from '../../data/desk';
 import { paths, type Lang } from '../../i18n/ui';
@@ -20,7 +20,6 @@ const { lang } = Astro.props;
 const c = copy.projects;
 const s = copy.stop;
 const list = routeOrder.map((slug) => projects.find((p) => p.slug === slug)!).filter(Boolean);
-const live: Record<string, string> = { 'serious-game': 'https://aura1509.github.io/serious-game-frontend/' };
 const pad = (n: number) => String(n).padStart(2, '0');
 // two faces per project around the ring, so the neighbours of the front face are always other projects;
 // both carry the project's video (each with its own still), so whichever comes to the front plays

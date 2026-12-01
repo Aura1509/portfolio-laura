@@ -75,6 +75,8 @@ export const sireReports: L[] = [
   { es: 'Variación del recaudo por concepto', en: 'Collections variance by concept' },
 ];
 
+export const live: Record<string, string> = { 'serious-game': 'https://aura1509.github.io/serious-game-frontend/' };
+
 export const projects: Project[] = [
   {
     slug: 'sire',
