@@ -1,0 +1,215 @@
+---
+import Window from './Window.astro';
+import { projects } from '../../data/projects';
+import { demos } from '../../data/demos';
+import { copy, places, routeOrder } from '../../data/desk';
+import { paths, type Lang } from '../../i18n/ui';
+import { marks } from '../../lib/text';
+
+/*
+  Proyectos: one window with the five projects. On a wide, tall screen the window holds
+  still while the scroll turns a 360 ring of their screens, one project per step; under
+  the ring, the front project's summary, role, stack, screenshots and links. Elsewhere the
+  ring turns with its arrows, its numbers or a drag. Laura points at the ring and says
+  what she did in the project in front (the stage's data-say follows it).
+*/
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const c = copy.projects;
+const s = copy.stop;
+const list = routeOrder.map((slug) => projects.find((p) => p.slug === slug)!).filter(Boolean);
+const live: Record<string, string> = { 'serious-game': 'https://aura1509.github.io/serious-game-frontend/' };
+const pad = (n: number) => String(n).padStart(2, '0');
+// two faces per project around the ring, so the neighbours of the front face are always other projects
+const faces = [0, 1].flatMap((v) =>
+  list.map((p, k) => {
+    const demo = demos[p.slug];
+    const still = v === 0 ? (demo?.poster ?? p.cover?.src ?? p.steps[0]?.shot.src) : (p.steps[1] ?? p.steps[0])?.shot.src;
+    return { p, k, v, still, demo: v === 0 ? demo : undefined };
+  })
+);
+const first = places[list[0].slug];
+const dark = (icon?: string) => !!icon && ['express', 'github', 'symfony', 'threejs', 'wordpress', 'amazonwebservices'].includes(icon);
+// the main tools in the window; the case page lists them all
+const TOP = 6;
+---
+
+<section class="sec projects" id="proyectos" data-sec="projects" data-projects style={`--n:${list.length}`}>
+  <div class="projects__sticky" data-projects-sticky>
+    <div class="col">
+      <Window title={copy.windows.projects[lang]} path="~/laura/proyectos" class="win--projects">
+        <div class="proj">
+          <aside class="proj__side">
+            <h2 class="proj__h">{c.heading[lang]}</h2>
+            <p class="proj__lede">{c.lede[lang]}</p>
+            <ol class="proj__list">
+              {
+                list.map((p, k) => (
+                  <li>
+                    <button type="button" data-go={k} aria-current={k === 0 ? 'true' : 'false'} style={`--c:${p.color}`}>
+                      <span class="proj__no mono">{pad(k + 1)}</span>
+                      <span class="proj__nm">
+                        <b>{p.name}</b>
+                        <small>{p.client[lang]}</small>
+                      </span>
+                    </button>
+                  </li>
+                ))
+              }
+            </ol>
+          </aside>
+
+          <div class="proj__main">
+            <div
+              class="proj__ring"
+              data-ring
+              role="group"
+              aria-roledescription={lang === 'es' ? 'carrusel' : 'carousel'}
+              aria-label={c.carousel[lang]}
+              tabindex="0"
+              data-spot
+              data-say={first?.say[lang]}
+              data-say-short={first?.short[0][lang]}
+              data-spot-side="right"
+            >
+              <div class="ring-view">
+                <div class="ring" data-ring-turn>
+                  {
+                    faces.map((f, i) => (
+                      <div class="ring-face" data-face={i} data-proj={f.k} style={`--c:${f.p.color}`} aria-hidden={i === 0 ? undefined : 'true'}>
+                        <div class="ring-face__win">
+                          <div class="ring-face__bar">
+                            <i />
+                            <i />
+                            <i />
+                            <span>{f.p.name}</span>
+                          </div>
+                          <div class="ring-face__media">
+                            {f.demo ? (
+                              <video
+                                muted
+                                playsinline
+                                loop
+                                preload="none"
+                                poster={f.still}
+                                width={f.demo.w}
+                                height={f.demo.h}
+                                data-src={f.demo.src}
+                                data-webm={f.demo.webm}
+                                aria-label={`${c.video[lang]} ${f.p.name}`}
+                              />
+                            ) : (
+                              f.still && <img src={f.still} alt="" width="2000" height="1250" loading="lazy" decoding="async" draggable="false" />
+                            )}
+                          </div>
+                        </div>
+                        <span class="ring-face__shade" aria-hidden="true" />
+                        <button class="ring-face__hit" type="button" tabindex="-1" aria-hidden="true" data-go={f.k} />
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="proj__controls">
+              <button class="ring-btn" type="button" data-step="-1" aria-label={c.prev[lang]}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+              </button>
+              <ol class="proj__nums">
+                {
+                  list.map((p, k) => (
+                    <li>
+                      <button type="button" data-go={k} aria-label={`${c.goTo[lang]} ${p.name}`} aria-current={k === 0 ? 'true' : 'false'} style={`--c:${p.color}`}>
+                        <span class="mono">{pad(k + 1)}</span>
+                      </button>
+                    </li>
+                  ))
+                }
+              </ol>
+              <button class="ring-btn" type="button" data-step="1" aria-label={c.next[lang]}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+              </button>
+              <p class="proj__hint" data-hint-pin>{c.hint[lang]}</p>
+              <p class="proj__hint" data-hint-free>{c.hintFree[lang]}</p>
+            </div>
+
+            <div class="proj__details" aria-live="polite">
+              {
+                list.map((p, k) => {
+                  const shots = p.steps.slice(0, 3).map((st) => st.shot);
+                  const note = demos[p.slug]?.note ?? p.note;
+                  return (
+                    <article class:list={['pd', { 'is-on': k === 0 }]} data-pd={k} id={`proyecto-${p.slug}`} style={`--c:${p.color}`}>
+                      <div class="pd__main">
+                        <p class="pd__kicker mono">
+                          <span class="pd__dot" aria-hidden="true" />
+                          {pad(k + 1)} · {p.client[lang]}
+                          {p.period && ` · ${p.period[lang]}`}
+                        </p>
+                        <h3 class="pd__name">{p.name}</h3>
+                        <p class="pd__tag">{p.tagline[lang]}</p>
+                        <p class="pd__sum" set:html={marks(p.lede[lang])} />
+                        <p class="pd__role">
+                          <b>{s.role[lang]}:</b> {p.role[lang]}
+                          {p.team && <span class="pd__team"> · {p.team[lang]}</span>}
+                        </p>
+                      </div>
+                      <div class="pd__side">
+                        <ul class="chips" aria-label={s.stack[lang]}>
+                          {p.stack.slice(0, TOP).map((t) => (
+                            <li>
+                              {t.icon && <img src={`/icons/${t.icon}.svg`} alt="" width="14" height="14" loading="lazy" class:list={[{ inv: dark(t.icon) }]} />}
+                              {t.name}
+                            </li>
+                          ))}
+                          {p.stack.length > TOP && <li class="chips__more">{`+${p.stack.length - TOP}`}</li>}
+                        </ul>
+                        {shots.length > 0 && (
+                          <ul class="pd__shots" aria-label={`${c.shots[lang]}: ${p.name}`}>
+                            {shots.map((sh, i) => (
+                              <li>
+                                <button type="button" data-zoom={sh.src} data-zoom-alt={sh.alt[lang]} aria-label={`${c.open[lang]} ${i + 1}: ${sh.alt[lang]}`}>
+                                  <img src={sh.src} width={sh.w} height={sh.h} alt="" loading="lazy" decoding="async" />
+                                </button>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {note && <p class="pd__note">{note[lang]}</p>}
+                        <div class="pd__links">
+                          <a class="btn btn--glass btn--sm" href={paths.project(lang, p.slug)}>
+                            {s.full[lang]}
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                          </a>
+                          {live[p.slug] && (
+                            <a class="btn btn--glass btn--sm" href={live[p.slug]} target="_blank" rel="noopener">
+                              {s.live[lang]}
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h11v11M19 5 6 18" /></svg>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })
+              }
+            </div>
+          </div>
+        </div>
+      </Window>
+    </div>
+  </div>
+  <script
+    type="application/json"
+    data-projects-say
+    set:html={JSON.stringify(
+      list.map((p) => ({ slug: p.slug, color: p.color, say: places[p.slug]?.say[lang] ?? '', short: places[p.slug]?.short[0][lang] ?? '' }))
+    )}
+  />
+  <span class="tp tp--lane" data-trail style="top: 0"></span>
+  <span class="tp tp--lane" data-trail style="top: 50%"></span>
+  <span class="tp tp--lane" data-trail style="bottom: 0"></span>
+</section>

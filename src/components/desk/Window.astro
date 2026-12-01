@@ -1,0 +1,25 @@
+---
+/*
+  A desktop window: a glass sheet with a title bar (the three dots are decoration, the
+  section's own heading lives inside). `path` is the small location shown at the right
+  of the title bar, like a file path.
+*/
+interface Props {
+  title: string;
+  path?: string;
+  class?: string;
+  rise?: boolean;
+}
+const { title, path, class: cls, rise = true } = Astro.props;
+---
+
+<div class:list={['win', cls]} data-win data-rise={rise ? '' : undefined}>
+  <div class="win__bar" aria-hidden="true">
+    <span class="win__dots"><i></i><i></i><i></i></span>
+    <span class="win__title">{title}</span>
+    {path && <span class="win__path">{path}</span>}
+  </div>
+  <div class="win__body">
+    <slot />
+  </div>
+</div>

@@ -1,0 +1,62 @@
+---
+import { copy } from '../../data/desk';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  alt: string;
+  base: string;
+}
+const { lang, alt, base } = Astro.props;
+const m = copy.menu;
+const links = [
+  { id: 'proyectos', label: m.projects[lang] },
+  { id: 'experiencia', label: m.journey[lang] },
+  { id: 'herramientas', label: m.pack[lang] },
+  { id: 'sobre-mi', label: m.about[lang] },
+  { id: 'contacto', label: m.contact[lang] },
+];
+---
+
+<header class="menubar" data-menubar>
+  <a class="menubar__me" href={`${base}#inicio`}>
+    <span class="menubar__face" aria-hidden="true"><img src="/media/laura/toon/toon-still.webp" alt="" width="700" height="834" /></span>
+    <b>Laura Salazar</b>
+  </a>
+  <nav class="menubar__nav" aria-label={lang === 'es' ? 'Secciones' : 'Sections'}>
+    <ul>
+      {
+        links.map((l) => (
+          <li>
+            <a href={`${base}#${l.id}`} data-nav-link>
+              {l.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="menubar__right">
+    <a class="menubar__lang" href={alt} hreflang={lang === 'es' ? 'en' : 'es'} lang={lang === 'es' ? 'en' : 'es'} data-lang-switch aria-label={m.langTo[lang]}>
+      <span aria-current={lang === 'es' ? 'true' : undefined}>ES</span>
+      <span aria-current={lang === 'en' ? 'true' : undefined}>EN</span>
+    </a>
+    <span class="menubar__clock" aria-label={m.clock[lang]} data-clock data-lang={lang}></span>
+    <button class="menubar__menu" type="button" aria-expanded="false" aria-controls="menu-sheet" data-menu-btn>
+      <span class="sr-only" data-menu-label data-open-label={m.close[lang]} data-closed-label={m.open[lang]}>{m.open[lang]}</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"></path></svg>
+    </button>
+  </div>
+  <div class="menu-sheet" id="menu-sheet" data-menu>
+    <ul>
+      <li><a href={`${base}#inicio`}>{m.home[lang]}</a></li>
+      {
+        links.map((l) => (
+          <li>
+            <a href={`${base}#${l.id}`}>{l.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</header>

@@ -1,0 +1,80 @@
+---
+import '@fontsource-variable/geist';
+import '@fontsource-variable/geist-mono';
+import '../styles/desk.css';
+import MenuBar from '../components/desk/MenuBar.astro';
+import Dock from '../components/desk/Dock.astro';
+import type { Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  alt: string;
+  // where the section links point: '' on the home, the home path on a case page
+  base?: string;
+  page?: 'home' | 'case';
+}
+
+const { lang, title, description, alt, base = '', page = 'home' } = Astro.props;
+const altLang: Lang = lang === 'es' ? 'en' : 'es';
+const origin = Astro.site ?? Astro.url;
+const canonical = new URL(Astro.url.pathname, origin).href;
+const ogImage = new URL('/og.jpg', origin).href;
+
+// The direction contract travels in the built HTML so a finish review can audit the page against it.
+const contract = `<!--
+THESIS: Laura's portfolio is her computer at night: an aurora moves across the wallpaper, every section opens as a window, the dock says where you are, and her chibi self walks a thread of light down the left edge pointing at what she built.
+OWN-WORLD: A WebGL aurora wallpaper whose colors follow the section and, in Proyectos, the project in front; dark glass windows with a title bar; a menu bar with the Cali clock; the dock from her first design; mint only for the main action and active states; Geist for everything, Geist Mono only for the clock, paths and numbers.
+STORY: A recruiter meets her in the welcome window, turns a 360 carousel of five projects by scrolling (summary, role, stack, screenshots and video for each), then experience, tools, about and contact, each its own window.
+FIRST VIEWPORT: Aurora night sky; the welcome window with her name, role, pitch and "Ver proyectos"; her toon waving on the desktop at right; menu bar on top and the dock at the bottom.
+FORM: idea 6 of the second round, "Escritorio con aurora", chosen by Laura over the valley.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, DESIGN.md and every shipping raster carrying its provenance
+-->`;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#060b16" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" hreflang={altLang} href={alt} />
+    <link rel="alternate" hreflang={lang} href={canonical} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+  <body data-lang={lang} data-page={page}>
+    <Fragment set:html={contract} />
+    <a class="skip" href="#main">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
+    <div class="wall" aria-hidden="true">
+      <div class="wall__sky"></div>
+      <div class="wall__aurora"><i></i><i></i><i></i></div>
+      <canvas class="wall__gl" data-aurora></canvas>
+      <div class="wall__stars"></div>
+    </div>
+    <MenuBar lang={lang} alt={alt} base={base} />
+    <main id="main" data-main>
+      <slot />
+    </main>
+    <Dock lang={lang} base={base} />
+    <slot name="after" />
+    <script>
+      import '../scripts/desk/main';
+    </script>
+  </body>
+</html>

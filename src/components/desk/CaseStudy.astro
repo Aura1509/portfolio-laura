@@ -1,0 +1,335 @@
+---
+import Desk from '../../layouts/Desk.astro';
+import Window from './Window.astro';
+import { copy, places, routeOrder } from '../../data/desk';
+import { demos } from '../../data/demos';
+import { projects, sireReports, type Project } from '../../data/projects';
+import { sireDaily } from '../../data/sire-activity';
+import { paths, type Lang } from '../../i18n/ui';
+import { fmt, marks } from '../../lib/text';
+
+interface Props {
+  lang: Lang;
+  project: Project;
+}
+const { lang, project: p } = Astro.props;
+const es = lang === 'es';
+const s = copy.stop;
+const place = places[p.slug];
+const demo = demos[p.slug];
+const order = routeOrder.filter((slug) => projects.some((x) => x.slug === slug));
+const at = order.indexOf(p.slug);
+const next = projects.find((x) => x.slug === order[(at + 1) % order.length])!;
+const home = paths.home(lang);
+const alt = paths.project(es ? 'en' : 'es', p.slug);
+const live: Record<string, string> = { 'serious-game': 'https://aura1509.github.io/serious-game-frontend/' };
+const pad = (n: number) => String(n).padStart(2, '0');
+const credits: [string, string | undefined][] = [
+  [s.role[lang], p.role[lang]],
+  [s.team[lang], p.team?.[lang]],
+  [s.period[lang], p.period?.[lang]],
+  [s.client[lang], p.client[lang]],
+];
+const nodes = p.arch?.nodes ?? [];
+const core = nodes.findIndex((n) => /SIRE|API|PHP|React|navegador|browser|evaluador|checker/i.test(n[lang]));
+const monthly = Object.entries(
+  Object.entries(sireDaily).reduce<Record<string, number>>((acc, [d, c]) => {
+    const k = d.slice(0, 7);
+    acc[k] = (acc[k] ?? 0) + c;
+    return acc;
+  }, {})
+).sort(([a], [b]) => a.localeCompare(b));
+const maxMonth = Math.max(1, ...monthly.map(([, c]) => c));
+const monthLabel = (k: string) =>
+  new Date(k + '-15T12:00:00Z').toLocaleDateString(es ? 'es-CO' : 'en-US', { month: 'short', timeZone: 'UTC' }).replace('.', '');
+const dark = (icon?: string) => !!icon && ['express', 'github', 'symfony', 'threejs', 'wordpress', 'amazonwebservices'].includes(icon);
+const title = `${p.name} · ${p.tagline[lang]} · Laura Salazar`;
+const dir = `~/laura/proyectos/${p.slug}`;
+---
+
+<Desk lang={lang} title={title} description={p.lede[lang]} alt={alt} base={home} page="case">
+  <section class="sec case-head" id="inicio" data-sec="project" data-color={p.color} style={`--c:${p.color}`}>
+    <div class="col">
+      <Window title={p.name} path={dir} class="win--case" rise={false}>
+        <div class="case">
+          <a class="case__back" href={`${home}#proyecto-${p.slug}`}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+            {es ? 'Volver a los proyectos' : 'Back to the projects'}
+          </a>
+          <p class="pd__kicker mono">
+            <span class="pd__dot" aria-hidden="true"></span>
+            {pad(at + 1)} · {p.client[lang]}
+            {p.period && ` · ${p.period[lang]}`}
+          </p>
+          <h1 class="case__name">{p.name}</h1>
+          <p class="case__tag">{p.tagline[lang]}</p>
+          <p class="case__lede" set:html={marks(p.lede[lang])} />
+          {place && <p class="case__place">{place.place[lang]}</p>}
+          {
+            live[p.slug] && (
+              <div class="case__links">
+                <a class="btn btn--mint" href={live[p.slug]} target="_blank" rel="noopener">
+                  {s.live[lang]}
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h11v11M19 5 6 18" /></svg>
+                </a>
+              </div>
+            )
+          }
+        </div>
+      </Window>
+    </div>
+    <span class="tp tp--lane" data-trail style="top: 30%"></span>
+    <span class="tp tp--lane" data-trail style="bottom: 0"></span>
+  </section>
+
+  <section class="sec" id="video" data-sec="project" data-color={p.color}>
+    <div class="col">
+      <Window title={es ? 'Video' : 'Video'} path={`${dir}/${demo ? 'demo.mp4' : 'portada.webp'}`}>
+        <div class="case-video">
+          <div class="case-video__media" data-spot data-say={place?.say[lang]} data-say-short={place?.short[0][lang]} data-spot-side="right">
+            {
+              demo ? (
+                <div class="frame" data-player>
+                  <video muted playsinline loop preload="none" poster={demo.poster} width={demo.w} height={demo.h} data-src={demo.src} data-webm={demo.webm} aria-label={`${p.name}: ${p.tagline[lang]}`} />
+                  <button class="frame__toggle" type="button" data-play aria-label={s.play[lang]} data-label-play={s.play[lang]} data-label-pause={s.pause[lang]}>
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-icon-play><path d="M8 5.5v13l11-6.5z" /></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" data-icon-pause hidden><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /></svg>
+                  </button>
+                  <span class="frame__progress" data-progress />
+                </div>
+              ) : (
+                p.cover && (
+                  <div class="frame">
+                    <img src={p.cover.src} width={p.cover.w} height={p.cover.h} alt={p.cover.alt[lang]} />
+                  </div>
+                )
+              )
+            }
+            {
+              demo && demo.chapters.length > 1 && (
+                <div class="chapters" role="group" aria-label={s.chapters[lang]} data-chapters>
+                  {demo.chapters.map((c, i) => (
+                    <button type="button" data-t={c.t} aria-current={i === 0 ? 'true' : 'false'}>
+                      <span class="mono">{`0:${String(Math.floor(c.t)).padStart(2, '0')}`}</span>
+                      {c.label[lang]}
+                    </button>
+                  ))}
+                </div>
+              )
+            }
+            {(demo?.note || p.note) && <p class="pd__note">{(demo?.note ?? p.note)![lang]}</p>}
+          </div>
+          <dl class="credits">
+            {
+              credits
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <div>
+                    <dt>{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))
+            }
+            <div>
+              <dt>{s.stack[lang]}</dt>
+              <dd>
+                <ul class="chips">
+                  {p.stack.map((t) => (
+                    <li>
+                      {t.icon && <img src={`/icons/${t.icon}.svg`} alt="" width="14" height="14" loading="lazy" class:list={[{ inv: dark(t.icon) }]} />}
+                      {t.name}
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </Window>
+    </div>
+    <span class="tp tp--lane" data-trail style="top: 0"></span>
+    <span class="tp tp--lane" data-trail style="bottom: 0"></span>
+  </section>
+
+  {
+    p.steps.length > 0 && (
+      <section class="sec" id="pantallas" data-sec="project" data-color={p.color}>
+        <div class="col">
+          <Window title={es ? 'Pantalla por pantalla' : 'Screen by screen'} path={`${dir}/pantallas`}>
+            <ol class="screens">
+              {p.steps.map((st, i) => (
+                <li class="screen">
+                  <button type="button" class="screen__shot" data-zoom={st.shot.src} data-zoom-alt={st.shot.alt[lang]} aria-label={st.shot.alt[lang]}>
+                    <img src={st.shot.src} width={st.shot.w} height={st.shot.h} alt="" loading="lazy" decoding="async" />
+                  </button>
+                  <div class="screen__text">
+                    <span class="screen__no mono">{pad(i + 1)}</span>
+                    <h3>{st.title[lang]}</h3>
+                    <p>{st.body[lang]}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Window>
+        </div>
+        <span class="tp tp--lane" data-trail style="top: 0" />
+        <span class="tp tp--lane" data-trail style="bottom: 0" />
+      </section>
+    )
+  }
+
+  <section class="sec" id="aporte" data-sec="project" data-color={p.color}>
+    <div class="col">
+      <Window title={s.work[lang]} path={`${dir}/aporte.md`}>
+        <div class="case-did">
+          <div data-spot data-say={place?.sayWork[lang]} data-say-short={place?.short[1][lang]} data-spot-side="left">
+            <h2 class="h3">{s.work[lang]}</h2>
+            <ul class="did">
+              {
+                p.contributions.map((c) => (
+                  <li>
+                    <b>{c.title[lang]}</b>
+                    <span>{c.body[lang]}</span>
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+          <div>
+            {
+              nodes.length > 0 && (
+                <>
+                  <h2 class="h3">{s.how[lang]}</h2>
+                  <ol class="flow">
+                    {nodes.map((n, i) => (
+                      <li class:list={[{ 'is-core': i === core }]}>{n[lang]}</li>
+                    ))}
+                  </ol>
+                  {p.arch && <p class="flow-note">{p.arch.caption[lang]}</p>}
+                </>
+              )
+            }
+            {
+              p.decisions && (
+                <>
+                  <h2 class="h3 case-gap">{es ? 'Decisiones técnicas' : 'Technical decisions'}</h2>
+                  <ol class="decisions">
+                    {p.decisions.map((d) => (
+                      <li>{d[lang]}</li>
+                    ))}
+                  </ol>
+                </>
+              )
+            }
+            {
+              p.numbers.length > 0 && (
+                <div data-spot data-say={place?.sayNumbers[lang]} data-say-short={place?.short[2][lang]} data-spot-side="left">
+                  <h2 class="h3 case-gap">{s.numbers[lang]}</h2>
+                  <table class="nums">
+                    <tbody>
+                      {p.numbers.map((n) => (
+                        <tr>
+                          <td class="mono">
+                            {n.prefix}
+                            {fmt(n.value, lang)}
+                            {n.suffix}
+                          </td>
+                          <td>{n.label[lang]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  {p.numbersNote && <p class="flow-note">{p.numbersNote[lang]}</p>}
+                </div>
+              )
+            }
+          </div>
+        </div>
+      </Window>
+    </div>
+    <span class="tp tp--lane" data-trail style="top: 0"></span>
+    <span class="tp tp--lane" data-trail style="bottom: 0"></span>
+  </section>
+
+  {
+    p.slug === 'sire' && (
+      <section class="sec" id="reportes" data-sec="project" data-color={p.color}>
+        <div class="col">
+          <Window title={es ? 'Reportes y commits' : 'Reports and commits'} path={`${dir}/reportes`}>
+            <div class="case-sire">
+              <div>
+                <h2 class="h3">{es ? '24 reportes que construí' : '24 reports I built'}</h2>
+                <p class="flow-note">
+                  {es
+                    ? 'Todos tienen filtros, vista previa y exportación a Excel y PDF. Con ellos el área de recaudos revisa agentes, saldos, intereses y la variación del recaudo.'
+                    : 'All of them have filters, preview and Excel and PDF export. The collections office uses them to review agents, balances, interest and changes in collections.'}
+                </p>
+                <ol class="reports">
+                  {sireReports.map((r) => (
+                    <li>{r[lang]}</li>
+                  ))}
+                </ol>
+              </div>
+              <div>
+                <h2 class="h3">{es ? 'Mis commits en SIRE, mes a mes' : 'My commits to SIRE, month by month'}</h2>
+                <p class="flow-note">{es ? '495 commits en 175 días, de marzo de 2025 a noviembre de 2026, según git log.' : '495 commits over 175 days, March 2025 to November 2026, from git log.'}</p>
+                <ol class="months" aria-label={es ? 'Commits por mes' : 'Commits per month'}>
+                  {monthly.map(([k, c]) => (
+                    <li style={`--h:${(c / maxMonth).toFixed(3)}`}>
+                      <span class="mono">{c}</span>
+                      <i aria-hidden="true" />
+                      <span class="mono">{monthLabel(k)}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </Window>
+        </div>
+        <span class="tp tp--lane" data-trail style="top: 0" />
+        <span class="tp tp--lane" data-trail style="bottom: 0" />
+      </section>
+    )
+  }
+
+  {
+    p.mobile.length > 0 && (
+      <section class="sec" id="celular" data-sec="project" data-color={p.color}>
+        <div class="col">
+          <Window title={es ? 'En el celular' : 'On a phone'} path={`${dir}/celular`}>
+            <ul class="phones">
+              {p.mobile.map((m) => (
+                <li class="phone">
+                  <img src={m.src} width={m.w} height={m.h} alt={m.alt[lang]} loading="lazy" decoding="async" />
+                </li>
+              ))}
+            </ul>
+          </Window>
+        </div>
+        <span class="tp tp--lane" data-trail style="top: 0" />
+        <span class="tp tp--lane" data-trail style="bottom: 0" />
+      </section>
+    )
+  }
+
+  <section class="sec case-next" id="siguiente" data-sec="project" data-color={next.color}>
+    <div class="col">
+      <a class="next" href={paths.project(lang, next.slug)} style={`--c:${next.color}`}>
+        <span class="next__label mono">{es ? 'Siguiente proyecto' : 'Next project'} · {pad(order.indexOf(next.slug) + 1)}</span>
+        <span class="next__name">{next.name}</span>
+        <span class="next__tag">{next.tagline[lang]}</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+      </a>
+      <a class="case__back case__back--end" href={`${home}#proyectos`}>{es ? 'Ver todos los proyectos' : 'See all projects'}</a>
+    </div>
+    <span class="tp tp--lane" data-trail style="top: 0"></span>
+    <span class="tp tp--lane" data-trail style="bottom: 20%"></span>
+  </section>
+  <dialog class="zoom" slot="after" data-zoom-dialog>
+    <form method="dialog">
+      <button class="btn btn--glass btn--icon btn--sm zoom__close" aria-label={es ? 'Cerrar' : 'Close'}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg>
+      </button>
+    </form>
+  </dialog>
+</Desk>

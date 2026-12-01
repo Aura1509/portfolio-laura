@@ -1,0 +1,47 @@
+---
+import Window from './Window.astro';
+import { about } from '../../data/site';
+import { copy } from '../../data/desk';
+import { marks } from '../../lib/text';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+---
+
+<section class="sec sec--about" id="sobre-mi" data-sec="about">
+  <div class="col">
+    <Window title={copy.windows.about[lang]} path="~/laura/sobre-mi.txt" class="win--about">
+      <div class="about">
+        <figure class="about__photo" data-spot data-say={copy.about.say[lang]} data-say-short={copy.about.sayShort[lang]} data-spot-side="right">
+          <img
+            src="/media/laura/laura-1200.webp"
+            srcset="/media/laura/laura-640.webp 640w, /media/laura/laura-1200.webp 1200w"
+            sizes="(max-width: 1023px) 90vw, 30vw"
+            alt={copy.about.photoAlt[lang]}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        <div class="about__text">
+          <h2 class="h2">{about.heading[lang]}</h2>
+          {about.paragraphs.map((p, i) => <p class:list={[{ lede: i === 0 }]} set:html={marks(p[lang])} />)}
+          <dl class="facts">
+            {
+              about.facts.map((f) => (
+                <div>
+                  <dt>{f.label[lang]}</dt>
+                  <dd>{f.value[lang]}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </div>
+      </div>
+    </Window>
+  </div>
+  <span class="tp tp--lane" data-trail style="top: 0"></span>
+  <span class="tp tp--lane" data-trail style="bottom: 0"></span>
+</section>

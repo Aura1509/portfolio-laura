@@ -1,0 +1,76 @@
+---
+/*
+  Laura's animated toon for the hero. Mount it with mountLauraHero(el, { reduced }) from
+  src/scripts/toon/hero.ts. The still picture is the first paint, the reduced-motion view and
+  the fallback without WebGL; the canvas takes over in the same box, so nothing shifts.
+  It fills its parent's box at the picture's own shape (700 x 834), standing on the bottom edge,
+  so give the parent a height.
+*/
+interface Props {
+  lang: 'es' | 'en';
+  class?: string;
+}
+const { lang, class: cls } = Astro.props;
+const alt = lang === 'es' ? 'Laura Salazar dibujada como personaje animado, saludando' : 'Laura Salazar drawn as an animated character, waving';
+---
+
+<div class:list={['laura-hero', cls]} data-laura-hero>
+  <div class="laura-hero__melt" data-toon-melt>
+    <figure class="laura-hero__fig" data-toon>
+      <img
+        src="/media/laura/toon/toon-still.webp"
+        srcset="/media/laura/toon/toon-still.webp 700w, /media/laura/toon/toon-still@2x.webp 1400w"
+        sizes="(max-width: 760px) 80vw, 560px"
+        width="700"
+        height="834"
+        alt={alt}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+      <canvas aria-hidden="true"></canvas>
+    </figure>
+  </div>
+</div>
+
+<style>
+  .laura-hero {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    container-type: size;
+  }
+  .laura-hero__melt {
+    position: absolute;
+    inset: 0;
+    will-change: transform, opacity;
+  }
+  .laura-hero__fig {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    margin: 0;
+    width: min(100cqw, 100cqh * 700 / 834);
+    aspect-ratio: 700 / 834;
+    transform: translateX(-50%);
+    /* the shirt melts into the page instead of ending on a hard line */
+    -webkit-mask-image: linear-gradient(to bottom, #000 84%, transparent 99%);
+    mask-image: linear-gradient(to bottom, #000 84%, transparent 99%);
+  }
+  .laura-hero__fig img,
+  .laura-hero__fig canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .laura-hero__fig canvas {
+    opacity: 0;
+  }
+  .laura-hero__fig:global(.is-live) canvas {
+    opacity: 1;
+  }
+  .laura-hero__fig:global(.is-live) img {
+    opacity: 0;
+  }
+</style>

@@ -1,0 +1,72 @@
+---
+import Window from './Window.astro';
+import { experience } from '../../data/site';
+import { copy } from '../../data/desk';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const j = copy.journey;
+const yearOf = (period: string) => (period.match(/\d{4}/) ?? [''])[0];
+const sayFor: Record<number, { es: string; en: string; short: { es: string; en: string } }> = {
+  0: { es: 'Aquí estoy hoy: SIRE, en la Universidad del Valle.', en: 'This is where I am today: SIRE, at Universidad del Valle.', short: { es: 'Hoy: SIRE en Univalle', en: 'Today: SIRE at Univalle' } },
+  2: { es: 'Aquí empecé: WordPress, Bootstrap y luego módulos en Laravel y React.', en: 'This is where I started: WordPress, Bootstrap, then Laravel and React modules.', short: { es: 'Aquí empecé, en 2023', en: 'Where I started, in 2023' } },
+};
+---
+
+<section class="sec sec--journey" id="experiencia" data-sec="journey">
+  <div class="col">
+    <Window title={copy.windows.journey[lang]} path="~/laura/experiencia" class="win--journey">
+      <div class="journey">
+        <div class="journey__intro">
+          <h2 class="h2">{j.heading[lang]}</h2>
+          <p class="lede">{j.lede[lang]}</p>
+          <p class="journey__aside">{experience.otherWork[lang]}</p>
+        </div>
+        <ol class="tl">
+          {
+            experience.jobs.map((job, i) => (
+              <li class="tl__item" data-spot={sayFor[i] ? '' : undefined} data-say={sayFor[i]?.[lang]} data-say-short={sayFor[i]?.short[lang]} data-spot-side="left">
+                <p class="tl__year mono">
+                  {yearOf(job.period[lang])}
+                  {i === 0 && <span class="tl__now">{j.today[lang]}</span>}
+                </p>
+                <div class="tl__body">
+                  <h3>{job.org}</h3>
+                  <p class="tl__role">
+                    {job.role[lang]} · {job.period[lang]}
+                  </p>
+                  <ul>
+                    {job.points.map((pt) => (
+                      <li>{pt[lang]}</li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ))
+          }
+          {
+            j.education.map((ed) => (
+              <li class="tl__item tl__item--study">
+                <p class="tl__year mono">
+                  {ed.year}
+                  <span class="tl__now tl__now--study">{j.study[lang]}</span>
+                </p>
+                <div class="tl__body">
+                  <h3>{ed.role[lang]}</h3>
+                  <p class="tl__role">
+                    {ed.org} · {ed.period[lang]}
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </Window>
+  </div>
+  <span class="tp tp--lane" data-trail style="top: 0"></span>
+  <span class="tp tp--lane" data-trail style="bottom: 0"></span>
+</section>
