@@ -57,12 +57,13 @@ export const demos: Record<string, Demo> = {
     poster: '/media/serious-game/poster.webp',
     w: 1600,
     h: 1000,
-    total: 39.2,
+    total: 40.7,
+    // the video opens on the campus as the game starts (held a moment), with the controls dialog cut out
     chapters: [
       { t: 0, label: { es: 'Recorre el campus con el robot', en: 'Walks the campus with the robot' } },
-      { t: 8.83, label: { es: 'Entra al aula del reto H1', en: 'Enters the H1 classroom' } },
-      { t: 16.43, label: { es: 'Corrige el código y pide una pista', en: 'Fixes the code and asks for a hint' } },
-      { t: 28.03, label: { es: 'Supera las dos partes del reto', en: 'Passes both parts of the challenge' } },
+      { t: 10.33, label: { es: 'Entra al aula del reto H1', en: 'Enters the H1 classroom' } },
+      { t: 17.93, label: { es: 'Corrige el código y pide una pista', en: 'Fixes the code and asks for a hint' } },
+      { t: 29.53, label: { es: 'Supera las dos partes del reto', en: 'Passes both parts of the challenge' } },
     ],
     note: {
       es: 'grabación del prototipo publicado, con el recorrido y la escritura acelerados',

@@ -35,6 +35,7 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
   let settledAt = 0;
   let turning = false;
   let playing: HTMLVideoElement | null = null;
+  let lastPlayed: HTMLVideoElement | null = null;
   let onScreen = false;
   const userPaused = new WeakSet<HTMLVideoElement>();
 
@@ -130,6 +131,9 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
     stopVideo();
     if (!v || userPaused.has(v)) return;
     load(v);
+    // a project coming to the front starts its video from the beginning, its opening screen first
+    if (v !== lastPlayed && v.readyState >= 1) v.currentTime = 0;
+    lastPlayed = v;
     playing = v;
     v.play().catch(() => {});
   };
@@ -169,6 +173,13 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
       seek.style.setProperty('--p', `${(v.currentTime / v.duration) * 100}%`);
       time.textContent = fmtTime(v.currentTime);
     });
+    // a mouse click lets go of the focus, so the bar can hide again (keyboard focus stays)
+    const letGo = (e: MouseEvent) => {
+      if (e.detail > 0) (e.currentTarget as HTMLElement).blur();
+    };
+    btn.addEventListener('click', letGo);
+    back.addEventListener('click', letGo);
+    seek.addEventListener('pointerup', () => requestAnimationFrame(() => seek.blur()));
     btn.addEventListener('click', () => {
       load(v);
       if (v.paused) {

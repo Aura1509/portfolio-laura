@@ -4,7 +4,7 @@ import { MINI as R } from './miniRig';
   Chibi Laura, the small rider: rigid layers on springs, drawn on a 2D canvas
   (avatar/tools/build_chibi.py cuts them).
   - legs that step and arms that swing against them while she walks,
-  - a head that looks around, the face sliding a little further, real blinks and winks,
+  - a head that looks around, the face sliding a little further, real blinks (both eyes, never a wink),
   - the long hair at her sides swinging from its top on its own springs (it lags a step,
     a turn of the head, a stop),
   - a wave with the right hand,
@@ -92,8 +92,9 @@ export function createMini(imgs: MiniImages) {
 
   return {
     input,
+    // Laura asked for no one-eyed winks: a wink is a happy squint with both eyes
     wink() {
-      winkAt = t;
+      happyAt = t;
     },
     happy() {
       happyAt = t;

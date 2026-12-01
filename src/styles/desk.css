@@ -854,12 +854,6 @@ html.lr-hover body {
     height: min(78svh, 700px);
   }
 }
-@media (max-width: 1279px) {
-  /* the hint would run into the numbers when the ring is narrow */
-  .proj__hint {
-    display: none !important;
-  }
-}
 @media (min-width: 1024px) and (max-width: 1279px) {
   .welcome__col {
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
@@ -1075,9 +1069,10 @@ html.lr-hover body {
   transition: opacity 200ms ease, transform 240ms var(--ease-out);
   pointer-events: none;
 }
-/* the bar shows only when wanted: the pointer over the video, a key inside it, a tap on a touch
-   screen (is-awake, a few seconds) or the video paused, so the picture stays clear while it plays */
-.ring-face[data-front]:is(:hover, :focus-within, .is-awake, .is-paused) .vbar {
+/* the bar shows only when wanted: the pointer over the video, keyboard focus inside it, a tap on a
+   touch screen (is-awake, a few seconds) or the video paused, so the picture stays clear while it
+   plays (a mouse click never leaves it pinned open: the bar lets go of the focus) */
+.ring-face[data-front]:is(:hover, :has(:focus-visible), .is-awake, .is-paused) .vbar {
   opacity: 1;
   transform: none;
   pointer-events: auto;
@@ -1215,12 +1210,6 @@ html.lr-hover body {
 .proj__nums button[aria-current='true'] {
   color: #0a0f1a;
   background: var(--c);
-}
-.proj__hint {
-  position: absolute;
-  right: 18px;
-  font-size: 12.5px;
-  color: var(--ink-3);
 }
 /* the controls float over the bottom of the ring stage, so the ring gets the height */
 .proj__controls {
@@ -2390,10 +2379,6 @@ body .lr-say.is-small {
   }
   .proj__ring {
     height: clamp(230px, 54vw, 420px);
-  }
-  .proj__hint {
-    position: static;
-    display: none;
   }
   .pd,
   .journey,

@@ -6,8 +6,8 @@ import type { HeadPose, ToonFrame } from './gl';
   How Laura moves; gl.ts draws her.
   - the head turns toward the pointer, eyes and glasses with it, and settles with a soft
     overshoot; with no pointer (phones, or the mouse resting) she looks around on her own,
-  - real closed-eye blinks on an uneven rhythm, sometimes twice, plus winks and happy squints,
-  - now and then a little gesture: a wink, a nod, or a wave with a happy squint,
+  - real closed-eye blinks on an uneven rhythm, sometimes twice, plus happy squints (never a one-eyed wink),
+  - now and then a little gesture: a happy squint, a nod, or a wave with a happy squint,
   - the arm waves from the elbow on arrival, on hover and on a tap,
   - the whole figure breathes and sways a touch, so the neck never slides on the collar,
   - the long locks hang from the head and swing on their own springs: they lag behind a
@@ -56,8 +56,9 @@ function createEyes() {
   let winkAt = -10;
   let happyAt = -10;
   return {
+    // Laura asked for no one-eyed winks: a wink is a happy squint with both eyes
     wink() {
-      winkAt = t;
+      happyAt = t;
     },
     happy() {
       happyAt = t;
@@ -134,7 +135,7 @@ export function createPuppet() {
       if (t > actionAt) {
         actionAt = t + 5 + Math.random() * 5;
         const r = Math.random();
-        if (r < 0.4) eyes.wink();
+        if (r < 0.4) eyes.happy();
         else if (r < 0.7) nodAt = t;
         else {
           eyes.happy();
