@@ -11,7 +11,8 @@ const redirects = {
 };
 
 export default defineConfig({
-  site: 'https://laura-salazar.is-a.dev',
+  // the live address (Vercel); canonical links and share previews are built from it
+  site: 'https://laura-salazar.vercel.app',
   devToolbar: { enabled: false },
   redirects,
 });
