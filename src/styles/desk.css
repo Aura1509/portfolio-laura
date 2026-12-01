@@ -482,7 +482,7 @@ main {
 /* the thread runs down the lane on the left or, in the sections that keep it there, on the right,
    crossing over behind the windows: --cross is how far inside each section the crossing starts and ends */
 :root {
-  --cross: 27%;
+  --cross: 18%;
 }
 .tp--lane {
   left: calc(var(--gutter) * 0.5);
@@ -1069,10 +1069,10 @@ html.lr-hover body {
   transition: opacity 200ms ease, transform 240ms var(--ease-out);
   pointer-events: none;
 }
-/* the bar shows only when wanted: the pointer over the video, keyboard focus inside it, a tap on a
-   touch screen (is-awake, a few seconds) or the video paused, so the picture stays clear while it
-   plays (a mouse click never leaves it pinned open: the bar lets go of the focus) */
-.ring-face[data-front]:is(:hover, :has(:focus-visible), .is-awake, .is-paused) .vbar {
+/* the bar shows only while wanted: the mouse moving over the video (is-awake, then it sleeps after
+   two seconds still, even with the mouse resting there), the mouse on the bar itself (is-held), a
+   tap on a touch screen, or keyboard focus inside it; a paused video shows a small play badge */
+.ring-face[data-front]:is(.is-awake, .is-held, :has(:focus-visible)) .vbar {
   opacity: 1;
   transform: none;
   pointer-events: auto;
@@ -1144,6 +1144,26 @@ html.lr-hover body {
 }
 .ring-face[data-front] video {
   cursor: pointer;
+}
+.ring-face__media::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 54px;
+  height: 54px;
+  margin: -27px 0 0 -27px;
+  border-radius: 50%;
+  background: rgb(8 12 22 / 0.72) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M8 5.5v13l11-6.5z'/%3E%3C/svg%3E") 56% 50% / 22px no-repeat;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  opacity: 0;
+  transform: scale(0.94);
+  transition: opacity 180ms ease, transform 220ms var(--ease-out);
+  pointer-events: none;
+}
+.ring-face[data-front].is-paused:not(.is-awake, .is-held) .ring-face__media::after {
+  opacity: 1;
+  transform: none;
 }
 .ring-face__shade {
   position: absolute;

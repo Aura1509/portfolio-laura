@@ -226,6 +226,7 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
       let chatUntil = -1;
       let chatText = '';
       let chatIdx = 0;
+      let lastSpotText = '';
       let meRect: { l: number; t: number; r: number; b: number } | null = null;
       let meOp = 0;
       const CHAT =
@@ -488,6 +489,12 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
           inp.wave = clock < waveUntil ? 1 : 0;
 
           const fr = focus?.getBoundingClientRect();
+          // a new line on the spot (the visitor turned to another project) ends her own line at once
+          const spotText = focus?.dataset.say || '';
+          if (spotText !== lastSpotText) {
+            if (lastSpotText && spotText) chatUntil = -1;
+            lastSpotText = spotText;
+          }
           const chatting = clock < chatUntil && op > 0.5;
           if (chatting || (focus && fr && inLaneNow && op > 0.5 && p2 > 0.98 && Math.abs(velocity) < 1100 && clock - focusSince > 0.15)) {
             if (chatting || !focus || !fr) {
@@ -547,6 +554,9 @@ export function mountLauraRider(opts: { main: HTMLElement; lang: 'es' | 'en'; re
               const near = r.bottom > vh * 0.2 && r.top < vh * 0.85;
               const obs = obstacles(vw, vh);
               keep = onScreen && near && free(me, obs);
+              // the spot's line changed (another project in front): look again, so the bubble is
+              // measured and placed for the new words
+              if (keep && place.text && shortSay(place.el) !== place.text) keep = false;
               // the bubble too: text that slides in later must never end up under it
               if (keep && place.bubble) {
                 const bb = place.bubble;

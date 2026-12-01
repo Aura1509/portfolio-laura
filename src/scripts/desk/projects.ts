@@ -112,6 +112,7 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
     }
     opts.onActive?.(k, s?.color ?? '#5effc8');
     stopVideo();
+    for (const f of faces) f.classList.remove('is-awake', 'is-held');
   };
 
   // ---------- video on the front face, with its bar ----------
@@ -154,15 +155,26 @@ export function mountProjects(section: HTMLElement, opts: { reduced: boolean; on
       // a paused video keeps its bar in view, with the play button ready
       face.classList.toggle('is-paused', v.paused && !!v.src);
     };
-    // the bar wakes for a few seconds when the mouse moves over the video or a finger taps it
+    // the bar wakes while the mouse moves over the video (or a finger taps it) and sleeps two
+    // seconds after the last move, or soon after the mouse leaves; on the bar itself it holds
     let sleep = 0;
-    const wake = () => {
+    const wake = (ms = 2000) => {
       face.classList.add('is-awake');
       clearTimeout(sleep);
-      sleep = window.setTimeout(() => face.classList.remove('is-awake'), 2400);
+      sleep = window.setTimeout(() => face.classList.remove('is-awake'), ms);
     };
     face.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'mouse') wake();
+    });
+    face.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') wake(500);
+    });
+    bar.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') face.classList.add('is-held');
+    });
+    bar.addEventListener('pointerleave', () => {
+      face.classList.remove('is-held');
+      wake(1200);
     });
     v.addEventListener('play', setIcon);
     v.addEventListener('pause', setIcon);
