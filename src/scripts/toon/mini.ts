@@ -74,7 +74,6 @@ export function createMini(imgs: MiniImages) {
   let side: 'l' | 'r' = 'r';
   let blinkAt = -1;
   let nextBlink = 1.5 + Math.random() * 2;
-  let winkAt = -10;
   let happyAt = -10;
   let hopAt = -10;
   const input: MiniInput = { walk: 0, lookX: 0, lookY: 0, lean: 0, wave: 0, point: 0, angle: 0 };
@@ -145,6 +144,10 @@ export function createMini(imgs: MiniImages) {
       const c = Math.cos(phase);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, cw, ch);
+      // the layers are drawn at a third of their size or less: the browser's best resampling
+      // keeps the edges of the hair and the hands smooth instead of stair-stepped
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       // a hop with a little squash on take off and landing
       const hp = (t - hopAt) / 0.62;
       let hopY = 0;
@@ -161,9 +164,24 @@ export function createMini(imgs: MiniImages) {
       ctx.scale(1 / Math.sqrt(sq), sq);
       ctx.translate(-R.feet.x, -R.feet.y + hopY);
 
-      // the hair behind her, swinging from its tops
-      put(ctx, imgs['hair-l'], R.hairL.x, R.hairL.y, sp.hairL.x * DEG);
-      put(ctx, imgs['hair-r'], R.hairR.x, R.hairR.y, -sp.hairR.x * DEG);
+      // the hair behind her, swinging from its tops. The tops go where the head takes them (its
+      // shift, its tilt about the neck, the step's bob) and the locks tilt most of the way with it,
+      // so the seam under the head's own hair never opens when she looks around or walks
+      const tilt = (sp.hx.x * 6 + Math.sin(t * 1.1) * 0.8) * DEG;
+      const hox = sp.hx.x * 5 * HU;
+      const hoy = sp.hy.x * 4 * HU + bob * 1.3;
+      const lock = (img: HTMLImageElement, p: { x: number; y: number }, swing: number) => {
+        const vx = p.x - R.neck.x;
+        const vy = p.y - R.neck.y;
+        const dx = hox + vx * Math.cos(tilt) - vy * Math.sin(tilt) - vx;
+        const dy = hoy + vx * Math.sin(tilt) + vy * Math.cos(tilt) - vy;
+        ctx.save();
+        ctx.translate(dx, dy);
+        put(ctx, img, p.x, p.y, tilt * 0.6 + swing);
+        ctx.restore();
+      };
+      lock(imgs['hair-l'], R.hairL, sp.hairL.x * DEG);
+      lock(imgs['hair-r'], R.hairR, -sp.hairR.x * DEG);
       // legs
       const liftL = Math.max(0, s) * 10 * walk;
       const liftR = Math.max(0, -s) * 10 * walk;
@@ -222,7 +240,7 @@ export function createMini(imgs: MiniImages) {
       ctx.drawImage(imgs.head, 0, 0);
       ctx.translate(sp.hx.x * 8 * HU, sp.hy.x * 5 * HU);
       ctx.drawImage(imgs.face, 0, 0);
-      // blinks, a happy squint, a wink of the left eye
+      // blinks and a happy squint (both eyes, never a wink)
       const b = blinkAt >= 0 ? blinkCurve(t - blinkAt) : 0;
       const h = t - happyAt;
       const happy = h < 0.09 ? (h / 0.09) ** 2 : h < 0.9 ? 1 : Math.max(0, 1 - (h - 0.9) / 0.16);
@@ -231,17 +249,6 @@ export function createMini(imgs: MiniImages) {
         ctx.globalAlpha = Math.min(1, both);
         ctx.drawImage(imgs.closed, 0, 0);
         ctx.globalAlpha = 1;
-      }
-      const w = t - winkAt;
-      const wink = w < 0.07 ? (w / 0.07) ** 2 : w < 0.42 ? 1 : Math.max(0, 1 - (w - 0.42) / 0.14);
-      if (wink > both + 0.01) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.ellipse(R.eyeL.x, R.eyeL.y, R.eyeL.rx, R.eyeL.ry, 0, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.globalAlpha = Math.min(1, wink);
-        ctx.drawImage(imgs.closed, 0, 0);
-        ctx.restore();
       }
       ctx.restore();
       drawArm('l', true);

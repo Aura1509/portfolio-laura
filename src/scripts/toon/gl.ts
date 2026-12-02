@@ -1,17 +1,22 @@
 import { HEAD as HH, LAYERS as LB, RIG as R, WINK } from './rig';
-import { mul, move, type Affine } from './affine';
+import type { Affine } from './affine';
 
 /*
   Laura's toon drawn by the GPU, all of it in one WebGL canvas, so every part moves
   with the same breath and is sampled the same sharp way:
-  - the body and the waving arm are flat pictures moved by 2D transforms,
+  - the body is a torso, not a flat card: the shirt is laid on a rounded chest that turns
+    a little with her head (more at the shoulders, nothing at the waist), and the laptop with
+    the hand holding it is drawn on the same chest in front of her hair,
+  - the waving arm rides the torso and swings from the elbow,
   - the head is real 3D: the front picture of her head laid on a mesh raised by a depth
     relief (avatar/tools/build_laura.py), turned toward the pointer with perspective, so
-    the nose swings past the cheek and the far side folds away; the back of the skull sits
+    the nose swings past the cheek and the far side folds away; inside the glasses the relief
+    is a flat plane, so the frame turns rigid instead of bending; the back of the skull sits
     behind it for the edge of a turn; the closed-eyes picture rides the same mesh,
-  - the two long locks in front of her shoulders are bendable meshes: they hang from the
-    point of the head they leave from (measured through the same 3D turn every frame) and
-    their lower part swings on its own springs, so the hair lags and settles.
+  - the two long locks in front of her shoulders are bendable meshes drawn behind her face:
+    they hang from the point of the head they leave from (measured through the same 3D turn
+    every frame), follow it less where they lie on the chest, and their lower part swings on
+    its own springs, so the hair lags and settles.
 */
 
 export type HeadPose = {
@@ -24,7 +29,16 @@ export type HeadPose = {
   wink: number;
 };
 export type LockPose = { x: number; y: number };
-export type ToonFrame = { body: Affine; arm: Affine; head: Affine; pose: HeadPose; lockL: LockPose; lockR: LockPose };
+export type ToonFrame = {
+  body: Affine;
+  arm: Affine;
+  head: Affine;
+  /** how far the torso turns (radians) */
+  bodyYaw: number;
+  pose: HeadPose;
+  lockL: LockPose;
+  lockR: LockPose;
+};
 export type ToonImages = {
   body: HTMLImageElement;
   arm: HTMLImageElement;
@@ -33,6 +47,7 @@ export type ToonImages = {
   headB: HTMLImageElement;
   lockL: HTMLImageElement;
   lockR: HTMLImageElement;
+  front: HTMLImageElement;
   depth: HTMLImageElement;
 };
 export type ToonGL = {
@@ -40,6 +55,8 @@ export type ToonGL = {
   resize: (w: number, h: number) => void;
   /** where a point of the head goes with this pose (before the frame transform) */
   headPoint: (x: number, y: number, p: HeadPose) => [number, number];
+  /** where a point of the torso goes with this turn (before the frame transform) */
+  bodyPoint: (x: number, y: number, yaw: number) => [number, number];
   destroy: () => void;
 };
 
@@ -54,6 +71,7 @@ uniform vec3 uRot;
 uniform vec2 uOff;
 uniform float uF;
 uniform mat3 uM;
+uniform vec4 uHang;
 varying vec2 vUv;
 void main() {
   vUv = (aPos - uBox.xy) / uBox.zw;
@@ -64,7 +82,9 @@ void main() {
   p = vec3(p.x, cp * p.y - sp * p.z, sp * p.y + cp * p.z);
   p = vec3(cr * p.x - sr * p.y, sr * p.x + cr * p.y, p.z);
   float k = (uF - aZ) / (uF - p.z);
-  vec2 s = (uM * vec3(uPivot + p.xy * k + uOff * aW, 1.0)).xy;
+  // a lock follows the head fully at its top and only a quarter of it where it lies on the chest
+  vec2 hang = uHang.xy * (1.0 - 0.75 * smoothstep(uHang.z, uHang.w, aPos.y));
+  vec2 s = (uM * vec3(uPivot + p.xy * k + uOff * aW + hang, 1.0)).xy;
   gl_Position = vec4(s.x / uSize.x * 2.0 - 1.0, 1.0 - s.y / uSize.y * 2.0, -p.z / 4000.0, 1.0);
 }`;
 
@@ -91,11 +111,13 @@ void main() {
 }`;
 
 const F = 2600;
-// a shallower head than the relief itself: her flat glasses and wide face stretch on a deep dome
-// when she turns, so the face reads as a gentle curve instead
-const DEPTH = 0.62;
+// the head's relief, nearly as deep as built: the glasses sit on a flat plane in it, so the
+// face can be round without the frame stretching
+const DEPTH = 0.9;
+// the torso: a rounded chest (a slice of a cylinder, flattened) that turns from the waist
+const TORSO_DEPTH = 0.62;
 type Box = { x: number; y: number; w: number; h: number };
-type Kind = 'body' | 'arm' | 'headB' | 'headC' | 'lockL' | 'lockR';
+type Kind = 'body' | 'arm' | 'headB' | 'headC' | 'lockL' | 'lockR' | 'front';
 type Layer = { kind: Kind; tex: WebGLTexture; box: Box; bufs: WebGLBuffer[]; ib: WebGLBuffer; count: number; mesh: boolean };
 
 function shader(gl: WebGLRenderingContext, type: number, src: string) {
@@ -128,6 +150,14 @@ function reliefSampler(depth: HTMLImageElement) {
     return [mix(0), mix(1)];
   };
 }
+
+/** the torso's depth and how much of the turn a point takes (nothing at the waist, all of it at the shoulders) */
+const T = R.torso;
+const torsoZ = (x: number) => Math.sqrt(Math.max(0, T.radius * T.radius - (x - T.x) ** 2)) * TORSO_DEPTH;
+const torsoW = (y: number) => {
+  const t = Math.min(1, Math.max(0, (R.height - y) / (R.height - T.shoulder)));
+  return t * t * (3 - 2 * t);
+};
 
 function gridIdx(gx: number, gy: number) {
   const idx = new Uint16Array((gx - 1) * (gy - 1) * 6);
@@ -201,6 +231,25 @@ export function createToonGL(canvas: HTMLCanvasElement, imgs: ToonImages): ToonG
   const quad = (kind: Kind, img: HTMLImageElement, b: Box) =>
     layer(kind, img, b, new Float32Array([b.x, b.y, b.x + b.w, b.y, b.x, b.y + b.h, b.x + b.w, b.y + b.h]), new Float32Array(4), new Float32Array(4), new Uint16Array([0, 2, 1, 1, 2, 3]), false);
 
+  // the torso: a grid over the box laid on the rounded chest
+  const torso = (kind: 'body' | 'front', img: HTMLImageElement, b: Box) => {
+    const gx = 28, gy = 24;
+    const tp = new Float32Array(gx * gy * 2);
+    const tz = new Float32Array(gx * gy);
+    const tw = new Float32Array(gx * gy);
+    for (let j = 0; j < gy; j++)
+      for (let i = 0; i < gx; i++) {
+        const k = j * gx + i;
+        const x = b.x + (i / (gx - 1)) * b.w;
+        const y = b.y + (j / (gy - 1)) * b.h;
+        tp[k * 2] = x;
+        tp[k * 2 + 1] = y;
+        tz[k] = torsoZ(x);
+        tw[k] = torsoW(y);
+      }
+    return layer(kind, img, b, tp, tz, tw, gridIdx(gx, gy), false);
+  };
+
   // the head: a grid over its box raised by the relief
   const relief = reliefSampler(imgs.depth);
   const GX = 84, GY = 116;
@@ -238,23 +287,35 @@ export function createToonGL(canvas: HTMLCanvasElement, imgs: ToonImages): ToonG
     return layer(kind, img, b, lp, new Float32Array(gx * gy), lw, gridIdx(gx, gy), false);
   };
 
-  // the hand is nearer than her hair, so the arm is drawn last
+  // back to front: the locks hang behind her face (a lowered or turned chin passes in front of
+  // them; above the chin the head's own hair covers their tops), the hand holding the laptop is
+  // in front of her right lock, the waving hand nearest of all
   const layers = [
-    quad('body', imgs.body, LB.body),
+    torso('body', imgs.body, LB.body),
     layer('headB', imgs.headB, headBox, pos, back, ws, idx, true),
-    layer('headC', imgs.headC, headBox, pos, front, ws, idx, true),
     lock('lockL', imgs.lockL, LB.lockL, R.lockL.top, R.lockL.bottom),
     lock('lockR', imgs.lockR, LB.lockR, R.lockR.top, R.lockR.bottom),
+    layer('headC', imgs.headC, headBox, pos, front, ws, idx, true),
+    torso('front', imgs.front, LB.front),
     quad('arm', imgs.arm, LB.arm),
   ];
   const eyes = texture(imgs.eyesC);
 
   const u = (name: string) => gl.getUniformLocation(prog, name);
-  const U = { box: u('uBox'), rot: u('uRot'), off: u('uOff'), m: u('uM'), cut: u('uCut'), blink: u('uBlink'), wink: u('uWinkAmt') };
+  const U = {
+    box: u('uBox'),
+    rot: u('uRot'),
+    off: u('uOff'),
+    m: u('uM'),
+    pivot: u('uPivot'),
+    hang: u('uHang'),
+    cut: u('uCut'),
+    blink: u('uBlink'),
+    wink: u('uWinkAmt'),
+  };
   gl.uniform1i(u('uTex'), 0);
   gl.uniform1i(u('uEyes'), 1);
   gl.uniform2f(u('uSize'), R.width, R.height);
-  gl.uniform2f(u('uPivot'), HH.pivot.x, HH.pivot.y);
   gl.uniform1f(u('uF'), F);
   gl.uniform4f(u('uWink'), WINK.x, WINK.y, WINK.rx + 4, WINK.ry + 4);
   gl.depthFunc(gl.LEQUAL);
@@ -282,6 +343,16 @@ export function createToonGL(canvas: HTMLCanvasElement, imgs: ToonImages): ToonG
     const k = (F - z) / (F - pz);
     return [HH.pivot.x + px * k + p.dx * w, HH.pivot.y + py * k + p.dy * w];
   };
+  // the torso's, for single points (the neck, the elbow)
+  const bodyPoint = (x: number, y: number, yaw: number): [number, number] => {
+    const z = torsoZ(x);
+    const yw = yaw * torsoW(y);
+    const px = x - T.x;
+    const nx = Math.cos(yw) * px + Math.sin(yw) * z;
+    const nz = -Math.sin(yw) * px + Math.cos(yw) * z;
+    const k = (F - z) / (F - nz);
+    return [T.x + nx * k, R.height + (y - R.height) * k];
+  };
   // each lock hangs from the head point just above its top
   const anchorL = { x: LB.lockL.x + LB.lockL.w * 0.5, y: R.lockL.top + 6 };
   const anchorR = { x: LB.lockR.x + LB.lockR.w * 0.5, y: R.lockR.top + 6 };
@@ -295,6 +366,7 @@ export function createToonGL(canvas: HTMLCanvasElement, imgs: ToonImages): ToonG
 
   return {
     headPoint,
+    bodyPoint,
     render(f) {
       if (lost) return;
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -302,11 +374,18 @@ export function createToonGL(canvas: HTMLCanvasElement, imgs: ToonImages): ToonG
       gl.clearDepth(1);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       const p = f.pose;
+      const dbg = import.meta.env.DEV ? (window as unknown as { __toonHide?: string[] }).__toonHide : undefined;
       for (const L of layers) {
+        if (dbg && dbg.includes(L.kind)) continue;
         let m: Affine = f.body;
         let rot: [number, number, number] = [0, 0, 0];
         let off: [number, number] = [0, 0];
-        if (L.kind === 'arm') m = f.arm;
+        let pivot: [number, number] = [HH.pivot.x, HH.pivot.y];
+        let hang: [number, number, number, number] = [0, 0, 0, 1];
+        if (L.kind === 'body' || L.kind === 'front') {
+          rot = [f.bodyYaw, 0, 0];
+          pivot = [T.x, R.height];
+        } else if (L.kind === 'arm') m = f.arm;
         else if (L.mesh) {
           m = f.head;
           rot = [p.yaw, p.pitch, p.roll];
@@ -315,16 +394,20 @@ export function createToonGL(canvas: HTMLCanvasElement, imgs: ToonImages): ToonG
           const a = L.kind === 'lockL' ? anchorL : anchorR;
           const lp = L.kind === 'lockL' ? f.lockL : f.lockR;
           const [hx, hy] = headPoint(a.x, a.y, p);
-          m = mul(f.head, move(hx - a.x, hy - a.y));
+          m = f.head;
+          hang = [hx - a.x, hy - a.y, a.y + 14, R.neck.y + 20];
           off = [lp.x, lp.y];
         }
         gl.uniformMatrix3fv(U.m, false, [m[0], m[1], 0, m[2], m[3], 0, m[4], m[5], 1]);
         gl.uniform4f(U.box, L.box.x, L.box.y, L.box.w, L.box.h);
+        gl.uniform2f(U.pivot, pivot[0], pivot[1]);
         gl.uniform3f(U.rot, rot[0], rot[1], rot[2]);
         gl.uniform2f(U.off, off[0], off[1]);
+        gl.uniform4f(U.hang, hang[0], hang[1], hang[2], hang[3]);
         gl.uniform1f(U.cut, L.mesh ? 0.02 : 0);
-        gl.uniform1f(U.blink, L.kind === 'headC' ? p.blink : 0);
-        gl.uniform1f(U.wink, L.kind === 'headC' ? p.wink : 0);
+        const face = L.kind === 'headC';
+        gl.uniform1f(U.blink, face ? p.blink : 0);
+        gl.uniform1f(U.wink, face ? p.wink : 0);
         if (L.mesh) gl.enable(gl.DEPTH_TEST);
         else gl.disable(gl.DEPTH_TEST);
         gl.depthMask(L.mesh);

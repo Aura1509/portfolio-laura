@@ -46,6 +46,7 @@ export function createStage(fig: HTMLElement): Stage {
     headB: v('head-b'),
     lockL: v('lock-l'),
     lockR: v('lock-r'),
+    front: v('front'),
     depth: `${base}depth.png`,
   })
     .then((imgs) => {
@@ -78,7 +79,16 @@ export function createStage(fig: HTMLElement): Stage {
         if (!onScreen || document.hidden) return;
         const r = fig.getBoundingClientRect();
         const k = r.width / R.width;
-        puppet.update(dt, { x: r.left + R.headCenter.x * k, y: r.top + R.headCenter.y * k }, hang);
+        puppet.update(
+          dt,
+          { x: r.left + R.headCenter.x * k, y: r.top + R.headCenter.y * k },
+          hang,
+          gl.bodyPoint,
+        );
+        if (import.meta.env.DEV) {
+          const o = (window as unknown as { __toonPose?: Record<string, number> }).__toonPose;
+          if (o) Object.assign(puppet.frame.pose, o), o.bodyYaw !== undefined && (puppet.frame.bodyYaw = o.bodyYaw);
+        }
         gl.render(puppet.frame);
         fig.classList.add('is-live');
       };
