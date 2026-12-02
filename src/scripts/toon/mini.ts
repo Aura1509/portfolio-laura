@@ -238,7 +238,8 @@ export function createMini(imgs: MiniImages) {
       ctx.rotate((sp.hx.x * 6 + Math.sin(t * 1.1) * 0.8) * DEG);
       ctx.translate(-R.neck.x, -R.neck.y);
       ctx.drawImage(imgs.head, 0, 0);
-      ctx.translate(sp.hx.x * 8 * HU, sp.hy.x * 5 * HU);
+      // (only a little: the glasses are as wide as the face, so a bigger slide doubles its outline)
+      ctx.translate(sp.hx.x * 4 * HU, sp.hy.x * 2.5 * HU);
       ctx.drawImage(imgs.face, 0, 0);
       // blinks and a happy squint (both eyes, never a wink)
       const b = blinkAt >= 0 ? blinkCurve(t - blinkAt) : 0;
